@@ -106,6 +106,8 @@ and tests. [Echo's library](experience/skills/echo/library/INDEX.md) holds curat
 | [fluent-korean](writing/skills/fluent-korean/SKILL.md) | Write Korean responses and documents with clear actions, conditions, and outcomes. |
 | [reframe](writing/skills/reframe/SKILL.md) | Teach expert terms of art and neighboring-field concepts for what you are building, then rewrite your description. |
 | [sharpen](writing/skills/sharpen/SKILL.md) | Deepen a task with primary sources, methods, and outside verification, then rewrite the prompt. |
+| [teach-me](writing/skills/teach-me/SKILL.md) | Teach any topic as a friendly, source-backed blog-style HTML article with embedded step-through animations. |
+| [syllabus](writing/skills/syllabus/SKILL.md) | Build a source-backed, dependency-ordered learning syllabus linked to `/teach-me` threshold concepts. |
 
 ### Tools
 
