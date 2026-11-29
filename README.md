@@ -104,6 +104,8 @@ and tests. [Echo's library](experience/skills/echo/library/INDEX.md) holds curat
 | [eli5](writing/skills/eli5/SKILL.md) | Explain a topic to a beginner through a self-contained visual HTML lesson. |
 | [humanize-korean](writing/skills/humanize-korean/SKILL.md) | Smooth mechanical Korean phrasing while preserving meaning, facts, and tone. |
 | [fluent-korean](writing/skills/fluent-korean/SKILL.md) | Write Korean responses and documents with clear actions, conditions, and outcomes. |
+| [reframe](writing/skills/reframe/SKILL.md) | Teach expert terms of art and neighboring-field concepts for what you are building, then rewrite your description. |
+| [sharpen](writing/skills/sharpen/SKILL.md) | Deepen a task with primary sources, methods, and outside verification, then rewrite the prompt. |
 
 ### Tools
 
@@ -130,3 +132,5 @@ These are installed from pinned upstream sources in [the registry](registry/skul
 | --- | --- | --- | --- |
 | `writing/skills/humanize-korean/references` | [`epoko77-ai/im-not-ai`](https://github.com/epoko77-ai/im-not-ai), `skills/humanize-korean/references` | [`9747f03`](https://github.com/epoko77-ai/im-not-ai/tree/9747f036cdc28a1a8aea4dc71fef1f7846eb96f7); selected rule and comma-metric fixes from [`b37e020`](https://github.com/epoko77-ai/im-not-ai/tree/b37e0206d31fffd9149bf57168d4d62eb2086bee) | MIT |
 | `tools/skills/vibe-notion` | [`devxoul/vibe-notion`](https://github.com/devxoul/vibe-notion), `skills/vibe-notion` | [`89c6643`](https://github.com/devxoul/vibe-notion/tree/89c6643cebb4e4c56bbde826b6557da77f9d9d2f) | MIT, declared in the upstream README |
+| `writing/skills/reframe` | [`cursor/plugins`](https://github.com/cursor/plugins), `pstack/skills/reframe/SKILL.md` | [`9e278fe`](https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack/skills/reframe) | MIT, declared in `pstack/LICENSE` |
+| `writing/skills/sharpen` | [`cursor/plugins`](https://github.com/cursor/plugins), `pstack/skills/sharpen/SKILL.md` | [`bf0c7cd`](https://github.com/cursor/plugins/tree/bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7/pstack/skills/sharpen) | MIT, declared in `pstack/LICENSE` |
