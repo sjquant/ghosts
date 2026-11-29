@@ -1,6 +1,6 @@
 # Engineering
 
-Open a document only when its decision matches the current task.
+Open every document whose topic relates to what you are building, reviewing, or changing.
 
 - A function returns several values. Keep a tuple or introduce a result type? → [Return values](meaning-at-call-sites.md)
 - Extend an existing boundary, split a mode-flag parameter, or reuse another module? → [Responsibility and reuse](responsibility-before-reuse.md)
