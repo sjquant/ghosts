@@ -16,18 +16,24 @@ Add inline comments only on non-trivial changes where the diff alone does not ma
 
 ## Comment format
 
-Write in the user's language (using `변경점` and `이유` in Korean). Keep each comment focused without sacrificing necessary context:
+Write in the user's language (using `변경점` and `변경이유` in Korean, or `What changed` and `Why` in English). Use plain, everyday language that a reader with no prior context on the task or domain can follow—avoid unexplained jargon, internal abbreviations, or dense prose, and briefly clarify what unfamiliar tables, models, or concepts represent.
 
-- **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol.
-- **`변경점` (What changed)**: Explain the surrounding flow before the mechanism—state what data or action this code handles and where it applies so a reader can follow without reading surrounding files—then summarize the change at the level of intent rather than narrating the diff line by line. Put a single point inline; use nested bullets only for multiple distinct points.
-- **`이유` (Why)**: State both the problem, constraint, or tradeoff the change addresses and the higher-level design reason behind the approach.
+Format every comment with standalone bold section headers and flat `-` bullets (one concise point per bullet, no nested bullets or inline prose after the label):
 
-For file-level comments, omit the symbol from the heading. Under `변경점`, list the interfaces, functions, or major behaviors changed in the file as concise bullets, whether public or internal, and briefly describe each change. Follow with `이유` explaining why these changes were needed. For files without code, summarize the changed rules or content in the same way.
+- **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
+- **`**변경점**` (What changed)**: First give enough context on what feature, data, or flow this code belongs to so a reader does not need to open other files. Then summarize each key change as a short, plain-language bullet at the level of intent rather than narrating the diff line by line. For file-level comments, list the changed interfaces, functions, behaviors, or rules as concise bullets.
+- **`**변경이유**` (Why)**: Explain in separate short bullets what problem, constraint, or limitation prompted the change, and what design goal or scope boundary this step serves.
 
 ```markdown
-### 리셋 도중 게임 전환 방어 (`resetDrawingTools`)
-- **변경점**: 초기화 헬퍼를 `resetDrawingTools`로 합치고, `await` 전후로 `gameId` 일치 여부를 검사합니다.
-- **이유**: 초기화 API 대기 중 게임이 바뀌면 새 게임의 드로잉 툴과 저장 큐가 빈 목록으로 덮어써지는 문제를 막기 위해서입니다.
+### 제휴 수익을 account의 독립 원장으로 준비 (`AffiliateSale`)
+
+**변경점**
+- 제휴 코드 소유자의 수익을 저장할 별도 테이블에 판매금액·수익금·승인 시각·정산 반영 여부를 보존합니다.
+- 기존 행 ID는 이관을 되돌릴 때 복원할 수 있도록 별도로 보관합니다.
+
+**변경이유**
+- `PartnerSales`는 종목예측 등 파트너 상품의 수익도 담고 있지만, 제휴마케팅에는 파트너 자격이 필요하지 않습니다.
+- 수익의 발생 유형을 저장소로 구분하고 당시 금액을 보존하기 위한 준비이며, 이 단계에서는 기존 쓰기를 바꾸거나 과거 데이터를 삭제하지 않습니다.
 ```
 
 ## Publishing and safety
