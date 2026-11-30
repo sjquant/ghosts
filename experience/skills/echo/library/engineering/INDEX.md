@@ -3,7 +3,7 @@
 Open every document whose topic relates to what you are building, reviewing, or changing.
 
 - A function returns several values. Keep a tuple or introduce a result type? → [Return values](meaning-at-call-sites.md)
-- Extend an existing boundary, split a mode-flag parameter, or reuse another module? → [Responsibility and reuse](responsibility-before-reuse.md)
+- Introduce a new boundary, configure an existing one, split distinct actions, or reuse another module? → [Responsibility and reuse](responsibility-before-reuse.md)
 - A script entry point hides fetching, processing or persistence. Should those stages be visible? → [Entry-point flow](entry-point-flow.md)
 - A name suggests the wrong state or action. What should callers predict? → [Names and effects](names-and-effects.md)
 - Two variables or declarations represent the same fact. Store both or derive one? → [Repeated state](single-source-state.md)
