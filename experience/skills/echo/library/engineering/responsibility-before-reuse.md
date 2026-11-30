@@ -10,6 +10,8 @@ candidate_ids: ["candidate-a12f9118de168e849eeb9f63", "candidate-fc6fc381e8b5192
 
 First consider extending an existing boundary that owns the same responsibility. Similar-looking concepts should remain separate when their meaning, control flow, or reasons for change differ.
 
+When introducing a boundary, check whether implementation responsibilities follow it. If the existing module still implements the variation, compare what a separate abstraction buys with expressing that variation through the existing module's configuration.
+
 ## Extend an existing boundary for shared configuration
 
 A deidentified interface-extension fragment: the host project supplies the existing data-volume factory and access-mode enum. Extend that factory when callers are configuring the same operation rather than coordinating a second wrapper.
