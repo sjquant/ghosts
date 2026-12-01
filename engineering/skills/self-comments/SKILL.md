@@ -10,7 +10,7 @@ Add draft pending file-level and inline review comments on a GitHub pull request
 
 Use the requested PR; otherwise resolve the current branch's open PR. Ask if the target remains ambiguous. Inspect the complete diff, relevant surrounding code, and existing pending or published PR comments before choosing targets.
 
-Include at least one file-level summary comment for every changed file, describing what changed in that file and why. Keep summaries of simple edits brief. Reuse or update an existing summary rather than duplicating it.
+Write a file-level summary when it helps reviewers understand the purpose of the change or how related edits fit together. Omit it for self-explanatory diffs under 30 changed lines (additions plus deletions). For larger diffs, base the decision on what the summary would clarify for reviewers. Skip files whose changes consist solely of routine version bumps or generated lockfile updates. Reuse or update an existing summary for the same file.
 
 Add inline comments only on non-trivial changes where the diff alone does not make the intent obvious—such as control-flow ordering, concurrency or race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip inline comments for renames, formatting, boilerplate, and self-explanatory edits. Avoid repeating the file summary or existing comments on the same change.
 
