@@ -8,7 +8,7 @@ Run these stages in order in the current session. Read and follow each skill whe
 
 Default to one cycle. If the user specifies a positive integer cycle count, such as `x2` or `x3`, use that count instead.
 
-1. Apply $ghosts:coding to implement the task and verify its checklist.
+1. Apply $ghosts:coding to implement the task and verify its checklist. When given a multi-milestone spec or `work-breakdown`, work through its milestones in order, verifying and committing each milestone before moving to the next.
 2. Run the following cycle for the selected number of cycles:
    - Run $ghosts:code-review with independent reviewer subagents against the current change, including any fixes and cleanups from the previous cycle.
    - Fix applicable findings and verify the fixes. Skip fixes if there are none.
