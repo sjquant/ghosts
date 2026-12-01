@@ -4,9 +4,9 @@ description: Design-only work breakdown of a destination into coarse execution t
 disable-model-invocation: true
 ---
 
-Given a destination (and any locked API or schema contracts), decompose it into execution tracks and ordered logical commit milestones. Do not implement; the only deliverable is the confirmed work breakdown.
+Given a destination (and any locked API or schema contracts), decompose it contract-first into execution tracks and ordered logical commit milestones. Do not implement; the only deliverable is the confirmed work breakdown.
 
-- Default to a single execution track with ordered milestones when the work fits in one coherent thread. Split into multiple tracks only when a large goal has genuinely independent axes (such as separate domains or backend vs. UI separated by a locked contract).
+- Default to a single execution track with ordered milestones when the work fits in one coherent thread. Split into multiple tracks only when a large goal has genuinely independent axes separated by a locked contract (such as separate domains or backend vs. UI).
 - Size milestones as clean implementation checkpoints that compile and pass relevant checks, not as artificial `<= 500 LOC` PRs; PR splitting happens after implementation.
 - Design outside-in: first describe the destination like hypothetical release notes—what callers or users will be able to do through public interfaces—then derive contracts, ownership, and milestones. Distinguish planned behavior from existing capabilities; include compatibility changes and required caller actions when relevant.
 - Show a minimal example of current and planned usage for each materially changed public interface, including concrete inputs or actions and observable results. For additions or removals, show the supported usage and explain what will become available or will no longer be supported.
