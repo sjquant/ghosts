@@ -4,24 +4,22 @@ The agent skills I use for engineering, product, research, writing, and everyday
 
 ## How I use them
 
-A typical engineering path, with skills chosen as needed. I clarify the goal
-and break down larger tasks before implementing, reviewing, simplifying, and
-publishing. Dashed arrows show optional paths; I fix findings and rerun relevant
-checks before publishing.
+A typical engineering path, with skills chosen as needed. I clarify the goal,
+lock down API and schema contracts, and map execution tracks and milestones
+before implementing end-to-end in one session. After reviewing the completed
+branch myself, I publish directly or split it into a reviewer-friendly PR stack.
+Dashed arrows show optional paths.
 
 ```mermaid
 flowchart TD
-    G["grill-me · clarify the goal"] -.-> W["work-breakdown · split the work"]
-    W -.-> C["coding · implement and test"]
-    W -. "Multiple issues" .-> S["stack-pr · coordinate parallel work"]
-    S --> C
-    C --> R["code-review · review the change"]
-    R --> L["slop-shaking · simplify"]
-    R -. "Closer review" .-> D["deep-module · check the interface"]
-    D -.-> T["test-review · check test value"]
-    D --> L
-    T --> L
-    L --> P["github-pr · commit, push, and open a PR"]
+    G["grill-me · clarify the goal"] -.-> A["api-design / schema-design · lock contracts"]
+    A -.-> W["work-breakdown · tracks & milestones"]
+    G -.-> W
+    W --> RZ["raze · implement, review & simplify"]
+    W -. "Parallel issues" .-> ST["stack-pr · parallel stacked PRs"]
+    G -. "Single task" .-> RZ
+    RZ --> SP["split-pr · split into reviewable PR stack"]
+    RZ -. "Single PR" .-> P["github-pr · commit, push, and open a PR"]
 ```
 
 When I want to understand a change, I use `pr-tour` to follow the real diff or
@@ -62,11 +60,14 @@ For installation selectors, use the source path, such as `--include skills/code-
 | [benchmark-checklist](engineering/skills/benchmark-checklist/SKILL.md) | Check performance claims for equivalent work, experimental control, and repeatability. |
 | [slop-shaking](engineering/skills/slop-shaking/SKILL.md) | Remove unnecessary code, content, structure, and UI elements. |
 | [grill-me](engineering/skills/grill-me/SKILL.md) | Stress-test a plan or idea through focused questions. |
-| [work-breakdown](engineering/skills/work-breakdown/SKILL.md) | Break a goal into reviewable work packages with dependencies and execution order. |
+| [api-design](engineering/skills/api-design/SKILL.md) | Lock down an API or SDK interface contract before implementation. |
+| [schema-design](engineering/skills/schema-design/SKILL.md) | Lock down a database schema and migration contract before implementation. |
+| [work-breakdown](engineering/skills/work-breakdown/SKILL.md) | Break a goal into coarse execution tracks and ordered commit milestones with dependencies. |
 | [task-handoff](engineering/skills/task-handoff/SKILL.md) | Prepare concise handoffs for independent implementation tasks. |
 | [delegate](engineering/skills/delegate/SKILL.md) | Hand work to another Orca agent or supervise it through completion with a concise brief. |
 | [github-issue](engineering/skills/github-issue/SKILL.md) | Create or update GitHub issues, sub-issues, and dependencies. |
 | [github-pr](engineering/skills/github-pr/SKILL.md) | Commit and push changes, then create or update their pull request. |
+| [split-pr](engineering/skills/split-pr/SKILL.md) | Split a completed branch into a verified, reviewer-friendly PR stack using thin vertical slices or outside-in layers. |
 | [stack-pr](engineering/skills/stack-pr/SKILL.md) | Implement GitHub issues in parallel and build stacked PRs in dependency order. |
 | [explain-diff](engineering/skills/explain-diff/SKILL.md) | Explain public-interface changes read-only with before/after usage examples, compatibility impact, and optional visual HTML lessons. |
 | [self-comments](engineering/skills/self-comments/SKILL.md) | Add draft pending PR inline comments explaining what changed and why on non-trivial diff lines. |

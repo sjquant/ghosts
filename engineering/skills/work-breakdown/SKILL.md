@@ -1,55 +1,55 @@
 ---
 name: ghosts:work-breakdown
-description: Design-only recursive work breakdown of a destination into independently reviewable work packages with interfaces, dependencies, and execution order.
+description: Design-only work breakdown of a destination into coarse execution tracks and ordered commit milestones with interfaces, dependencies, and execution order.
 disable-model-invocation: true
 ---
 
-Given a destination, recursively decompose it into independently reviewable work packages. Do not implement; the only deliverable is the confirmed work breakdown.
+Given a destination (and any locked API or schema contracts), decompose it into execution tracks and ordered logical commit milestones. Do not implement; the only deliverable is the confirmed work breakdown.
 
-- Keep each leaf within the review budget, normally `<= 500 LOC`.
-- Design outside-in: first describe the destination like hypothetical release notes—what callers or users will be able to do through public interfaces—then derive contracts, ownership, and work packages. Distinguish planned behavior from existing capabilities; include compatibility changes and required caller actions when relevant.
+- Default to a single execution track with ordered milestones when the work fits in one coherent thread. Split into multiple tracks only when a large goal has genuinely independent axes (such as separate domains or backend vs. UI separated by a locked contract).
+- Size milestones as clean implementation checkpoints that compile and pass relevant checks, not as artificial `<= 500 LOC` PRs; PR splitting happens after implementation.
+- Design outside-in: first describe the destination like hypothetical release notes—what callers or users will be able to do through public interfaces—then derive contracts, ownership, and milestones. Distinguish planned behavior from existing capabilities; include compatibility changes and required caller actions when relevant.
 - Show a minimal example of current and planned usage for each materially changed public interface, including concrete inputs or actions and observable results. For additions or removals, show the supported usage and explain what will become available or will no longer be supported.
 - Put code and text-based requests and responses in fenced code blocks, not inline fragments. For UI changes, show the interaction and resulting state.
-- Prefer end-to-end slices that can be tested and merged independently.
-- Do not split documentation into a separate work package. Include explicitly requested documentation in the relevant implementation package.
-- Stop when every leaf is reviewable, testable, and mergeable. Finer decomposition is not inherently better; weigh its benefit against coordination and review overhead.
-- Use `ghosts:grill-me` to resolve requirements and material implementation direction before committing to task boundaries: architecture, technology choices, responsibility boundaries, interfaces, and trade-offs that would belong in an ADR. Investigate facts yourself, explain viable options and their consequences, and preserve decisions already agreed.
+- Prefer milestones that build up end-to-end behavior cleanly (thin happy path first, then edge cases and polish) where practical.
+- Do not split documentation into a separate milestone. Include explicitly requested documentation in the relevant implementation milestone.
+- Stop when every milestone has a clear scope, verifiable outcome, and clean boundary. Finer decomposition is not inherently better; weigh its benefit against coordination overhead.
+- Use `ghosts:grill-me` to resolve requirements and material implementation direction before committing to boundaries: architecture, technology choices, responsibility boundaries, interfaces, and trade-offs that would belong in an ADR. Investigate facts yourself, explain viable options and their consequences, and preserve decisions already agreed.
 
-For each package, lead with its intended observable outcome and scope; for internal-only work, state its purpose and the contract it provides to dependent packages without inventing user-visible benefits. Capture its rough LOC estimate, dependencies, and status:
+For each milestone, lead with its intended observable outcome and scope; for internal-only work, state its purpose and the contract it provides to dependent milestones without inventing user-visible benefits. Capture its dependencies and status:
 
 - `TODO`: not started
 - `DOING`: in progress
-- `REVIEW`: pull request open
-- `DONE`: pull request merged into the base branch
+- `DONE`: implemented and verified
 
 ## Output
 
-After confirmation, use this template in the user's language. Repeat group and package headings to show the work hierarchy, explaining each task in 2–3 plain-language bullets. Use the same package IDs throughout; replace sample nodes and edges with actual packages and dependencies.
+After confirmation, use this template in the user's language. Group milestones under execution tracks (omit extra track headings when there is only one track), explaining each milestone in 2–3 plain-language bullets. Use the same IDs throughout; replace sample nodes and edges with actual milestones and dependencies.
 
 ````markdown
 ## Intended outcome
 
 <Hypothetical release notes describing planned public-interface behavior, with current/planned usage examples for materially changed interfaces>
 
-## Work packages
+## Execution tracks and milestones
 
-### <Group or outcome>
+### <Track name>
 
-#### A — <Package name>
+#### A — <Milestone name>
 
 - <Intended observable outcome and scope, or internal purpose and contract provided>
 - <Agreed implementation direction and why; omit when no material choice exists>
-- <Required earlier tasks and why, or none>; <rough LOC estimate>; <status>
+- <Required earlier milestones and why, or none>; <status>
 
 ## Dependency DAG
 
 ```mermaid
 flowchart LR
-    subgraph G1[Group one]
-        A[Package A]
+    subgraph T1[Track one]
+        A[Milestone A]
     end
-    subgraph G2[Group two]
-        B[Package B]
+    subgraph T2[Track two]
+        B[Milestone B]
     end
     A --> B
 ```
@@ -58,8 +58,8 @@ flowchart LR
 
 ## Execution order
 
-1. <Package IDs that can proceed in parallel> — <Prerequisites, or none>
-2. <Next package IDs> — <Required completed packages>
+1. <Milestone IDs that can proceed in parallel> — <Prerequisites, or none>
+2. <Next milestone IDs> — <Required completed milestones>
 ````
 
-Include every leaf package in the DAG. An arrow `A → B` means B requires A; grouping alone creates no dependency. Show cross-group dependencies, keep independent nodes unconnected, and resolve cycles. Execution stages must follow the DAG.
+Include every milestone in the DAG. An arrow `A → B` means B requires A; grouping alone creates no dependency. Show cross-track dependencies, keep independent nodes unconnected, and resolve cycles. Execution stages must follow the DAG.
