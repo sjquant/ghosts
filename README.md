@@ -63,7 +63,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 | [api-design](engineering/skills/api-design/SKILL.md) | Lock down an API or SDK interface contract before implementation. |
 | [schema-design](engineering/skills/schema-design/SKILL.md) | Lock down a database schema and migration contract before implementation. |
 | [work-breakdown](engineering/skills/work-breakdown/SKILL.md) | Break a goal into coarse execution tracks and ordered commit milestones with dependencies. |
-| [task-handoff](engineering/skills/task-handoff/SKILL.md) | Prepare concise handoffs for independent implementation tasks. |
+| [task-handoff](engineering/skills/task-handoff/SKILL.md) | Prepare concise handoffs for independent implementation tasks or `--chain` single-session runs. |
 | [delegate](engineering/skills/delegate/SKILL.md) | Hand work to another Orca agent or supervise it through completion with a concise brief. |
 | [github-issue](engineering/skills/github-issue/SKILL.md) | Create or update GitHub issues, sub-issues, and dependencies. |
 | [github-pr](engineering/skills/github-pr/SKILL.md) | Commit and push changes, then create or update their pull request. |
