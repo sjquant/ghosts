@@ -16,7 +16,7 @@ If all tracked tasks are complete, report that. If no tasks are immediately read
 
 Precede each code block with a 1-line summary in the user's language so the user can tell what each task or chain is without looking up the issue number. Prefer Markdown with bullets inside each code block. Follow ISO 24495-1:2023 Plain Language principles so the recipient can find, understand, and use the information they need. Use direct sentences, explicit actions, and consistent terms. Omit rhetorical flourishes. Include only what the recipient needs:
 
-- References to issues, PRs, or existing threads (in execution order for `--chain`).
+- References to issues, PRs, or existing threads (in execution order as one combined scope for chained handoffs).
 - Goals, completion criteria, confirmed decisions, constraints, and excluded scope missing from those references.
 - Skills the user requested.
 
