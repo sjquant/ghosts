@@ -26,7 +26,7 @@ Omit Proposed direction when the problem needs investigation before a useful app
 
 Use sub-issues when the request calls for a hierarchy, and dependency links for actual prerequisites. Use `--parent` for hierarchy and `--blocked-by` on creation or `--add-blocked-by` on edit for prerequisites. Parent membership is not a dependency; keep independent issues independent.
 
-When publishing an agreed work breakdown, map meaningful groups to parent issues and leaf tasks to sub-issues, preserving scope, agreed direction, and completion criteria. Map each DAG edge `A → B` to B blocked by A. Track task IDs against issue URLs and summarize linked tasks in their parent issue.
+When publishing an agreed work breakdown, keep a single execution track in one issue with its ordered milestones as a checklist instead of splitting every milestone into sub-issues (unless the user asks to split them). For multi-track breakdowns, map the overall goal to a parent issue and each independent track to a sub-issue, mapping each cross-track DAG edge `A → B` to B blocked by A, preserving scope, agreed direction, and completion criteria. Publish `Follow-up candidates` as separate follow-up issues when requested. Track IDs against issue URLs and summarize linked sub-issues in their parent issue.
 
 For work spanning repositories, create each task issue in its target repository with `--repo OWNER/REPO` and connect parents and prerequisites using full issue URLs. Sub-issues may be in another repository under the same owner; preserve the agreed hierarchy across repositories.
 
