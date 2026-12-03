@@ -23,7 +23,7 @@ Do not restate referenced content, reminders to read root instructions, general 
 For delegated implementation, send the task and the complete workflow in one prompt. Unless the user excludes a stage, include these instructions for the recipient:
 
 ```text
-Follow $ghosts:raze: implement the task with $ghosts:coding (verifying and committing each milestone in order when given a multi-milestone spec), then run $ghosts:code-review, fix applicable findings, and run $ghosts:slop-shaking to apply useful cleanups. Complete the workflow and report results, or explain what blocks completion.
+Implement the task with $ghosts:coding (verifying and committing each milestone in order when given a multi-milestone spec), then run $ghosts:code-review, fix applicable findings, and run $ghosts:slop-shaking to apply useful cleanups. Complete the workflow and report results, or explain what blocks completion.
 ```
 
 Supervise through completion by default: wait for and inspect the recipient's final result, then follow up on incomplete work or blockers. The recipient owns transitions between stages; do not send separate stage-triggering messages unless the user requests stage-by-stage supervision.
