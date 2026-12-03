@@ -17,14 +17,14 @@ Avoid dry textbook definitions. Write like an approachable technical blogger or 
 - **Start with the pain**: hook the reader with a concrete problem or "why does this even exist?" moment before introducing terminology.
 - **Keep the prose flowing**: let the narrative carry the explanation from intuition to mechanism, tradeoffs, and common misconceptions—using embedded visuals to illuminate the tricky parts rather than replacing the story.
 
-## 3. Embed purposeful animations (no static walls of text)
+## 3. Craft signature animations (not static boxes and arrows)
 
-Place custom inline SVG or Canvas animations directly inside the article where prose alone is hard to picture—using lightweight CDN libraries when they elevate clarity (e.g., `Anime.js` or `GSAP` for keyframe choreography and `stroke-dashoffset` path drawing, `Rough.js` for whiteboard-style sketches, `D3.js` for data-driven transitions, or `p5.js` for procedural/particle sketches) alongside vanilla JS:
+Focus on 1–3 deeply crafted inline SVG or Canvas visuals where prose alone is hard to picture—using lightweight CDN libraries when they elevate clarity (e.g., `Anime.js` or `GSAP` for choreography and `stroke-dashoffset` drawing, `Rough.js` for sketches, `D3.js` for data transitions, or `p5.js` for procedural sketches) alongside vanilla JS:
 
-- **Guided step animations**: give each visual `Play / Pause` and `Prev / Next` controls that animate one focal change at a time in sync with short captions. Compute each step's state deterministically from `stepIndex` so backward scrubbing (`Prev`) never desynchronizes.
-- **Optional interactive controls**: add lightweight sliders, toggles, or scenario buttons only when directly manipulating a parameter genuinely clarifies a "what if" tradeoff.
-- **Blog-readable, responsive layout**: use a comfortable reading column on both desktop and mobile viewports, with `viewBox`-scaled SVGs or responsive Canvas, touch-friendly controls, and zero horizontal overflow or clipped labels.
+- **Mechanism and object constancy**: depict the actual mechanism (data moving along paths, slots shifting, curves morphing) rather than flashing static flowchart boxes. Give each visual `Play / Pause` and `Prev / Next` controls driven deterministically from `stepIndex`, keeping the same elements on stage as they smoothly transition one focal change at a time with natural easing (`ease-out`/spring, `250–600ms`, staggered reveals) while dimming inactive context.
+- **Editorial restraint**: use a calm neutral canvas, hairline strokes (`1–1.5px`), at most 2–3 purposeful semantic accent colors, generous whitespace, and `tabular-nums` for changing values. Avoid default primary-color boxes, heavy borders, and label-to-path collisions.
+- **Focused interactivity and responsive layout**: add sliders, toggles, or scenario buttons only when directly manipulating a parameter clarifies a tradeoff. Keep a comfortable reading column on desktop and mobile with `viewBox`-scaled SVGs or responsive Canvas, touch-friendly controls, and zero overflow.
 
-## 4. Verify before delivering
+## 4. Verify and visually critique before delivering
 
-Open the generated HTML file in a real browser (using an available browser tool if present) at both desktop and mobile widths to confirm zero console errors, no layout clipping or horizontal overflow, and working step/animation controls. Return the absolute file path and a brief summary of what the learner can explore.
+Open the generated HTML in a real browser (when a browser tool is available) at desktop and mobile widths to confirm zero console errors, no clipping or horizontal overflow, and working controls. Capture screenshots of each visual across key states (initial, mid-step, final) and inspect them for alignment, label collisions, contrast, whitespace, and hierarchy—polishing any rough spots before returning the absolute file path and a brief summary.

@@ -14,7 +14,9 @@ Given a destination (and any locked API or schema contracts), decompose it contr
 - Prefer milestones that build up end-to-end behavior cleanly (thin happy path first, then edge cases and polish) where practical.
 - Do not split documentation into a separate milestone. Include explicitly requested documentation in the relevant implementation milestone.
 - Stop when every milestone has a clear scope, verifiable outcome, and clean boundary. Finer decomposition is not inherently better; weigh its benefit against coordination overhead.
-- Use `ghosts:grill-me` to resolve requirements and material implementation direction before committing to boundaries: architecture, technology choices, responsibility boundaries, interfaces, and trade-offs that would belong in an ADR. Investigate facts yourself, explain viable options and their consequences, and preserve decisions already agreed.
+- Inspect relevant existing code and policies first. Surface any conflict with existing architecture or policy using concrete file/symbol references and current behavior so the user can verify it and settle the direction (align, migrate, or scope an exception) before finalizing milestones.
+- Include only must-have work in execution tracks and milestones. List nice-to-have improvements under follow-up candidates and offer to create separate issues (via `ghosts:github-issue`) after confirmation.
+- Use `ghosts:grill-me` to resolve requirements, direction conflicts, and material implementation direction before committing to boundaries: architecture, technology choices, responsibility boundaries, interfaces, and trade-offs that would belong in an ADR. Investigate facts yourself, explain viable options and their consequences, and preserve decisions already agreed.
 
 For each milestone, lead with its intended observable outcome and scope; for internal-only work, state its purpose and the contract it provides to dependent milestones without inventing user-visible benefits. Capture its dependencies and status:
 
@@ -60,6 +62,14 @@ flowchart LR
 
 1. <Milestone IDs that can proceed in parallel> — <Prerequisites, or none>
 2. <Next milestone IDs> — <Required completed milestones>
+
+## Direction conflicts (omit when none)
+
+- <Existing code (file/symbol) and current approach> vs. <planned direction> — <agreed resolution>
+
+## Follow-up candidates (omit when none)
+
+- <Nice-to-have improvement and why it is outside this breakdown>
 ````
 
 Include every milestone in the DAG. An arrow `A → B` means B requires A; grouping alone creates no dependency. Show cross-track dependencies, keep independent nodes unconnected, and resolve cycles. Execution stages must follow the DAG.

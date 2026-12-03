@@ -23,7 +23,7 @@ Do not restate referenced content, reminders to read root instructions, general 
 For delegated implementation, send the task and the complete workflow in one prompt. Unless the user excludes a stage, include these instructions for the recipient:
 
 ```text
-1. Implement the task.
+1. Implement the task with $ghosts:coding (verifying and committing each milestone in order when given a multi-milestone spec).
 2. After implementation, invoke $ghosts:code-review. When the read-only review is complete, fix applicable findings. Skip fixes if there are none.
 3. After review and any fixes, invoke $ghosts:slop-shaking and apply useful cleanups.
 

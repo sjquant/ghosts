@@ -5,9 +5,9 @@ description: Use when the user asks for deep research or an evidence-backed answ
 
 Identify the question, scope, audience, freshness, and stakes. Ask only when a missing choice materially changes the work; otherwise state a reasonable assumption and proceed.
 
-Research thoroughly across relevant sources and competing explanations. Follow material leads, investigate contradictions, and verify the strongest counterarguments before settling on a conclusion.
+Research thoroughly across relevant sources and competing explanations. Follow material leads and investigate contradictions before settling on a conclusion.
 
-Read important sources beyond snippets. Prefer authoritative, primary or first-party evidence for each claim; use weaker sources as leads. Check dates, scope, definitions, and methods, retaining enough provenance to support citations. For high-stakes or contested claims, seek counter-evidence and independent corroboration where useful.
+Read important sources beyond snippets. Prefer authoritative, primary, or first-party evidence for each claim; use weaker sources as leads. Check dates, scope, definitions, methods, and source incentives, and seek independent corroboration for high-stakes or contested claims. Cite only sources you opened and confirmed support the specific claim; cut any citation you cannot confirm.
 
 Separate facts, inferences, and forecasts. Explain material disagreements instead of averaging them into false certainty; state the basis for numerical estimates. For decisions or forecasts, check upstream drivers, dependencies, counterforces, and conditions that could change the conclusion.
 
@@ -28,5 +28,5 @@ If any answer is yes or evidence is insufficient, investigate additional sources
 - Write clear Markdown in the user's language for a reader who has not seen the conversation.
 - Lead with the answer and key reasons in a summary readable in one screen.
 - Group related findings under descriptive headings. Use tables for comparisons and compact diagrams when they clarify relationships.
-- Put direct citations near material claims. Explain necessary terms and distinguish facts, inferences, and uncertainty.
+- Put direct citations near material claims and explain necessary terms.
 - Keep details that help the reader assess or use the answer: tradeoffs for comparisons, mechanisms and examples for learning, and conditions or observable triggers for decisions and forecasts. Explain material evidence gaps and what could resolve them.
