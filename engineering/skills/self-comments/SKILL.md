@@ -1,28 +1,47 @@
 ---
 name: ghosts:self-comments
-description: Add draft pending review comments summarizing each changed file and explaining non-trivial changes in a GitHub PR diff.
+description: Add or sync draft pending PR review comments summarizing changed files, explaining non-trivial diff lines, and attaching real browser screenshots for visible UI changes.
 disable-model-invocation: true
 ---
 
-Add draft pending file-level and inline review comments on a GitHub pull request to explain changes and their rationale for the author and reviewers. Use `gh` for GitHub operations.
+Add and sync draft **pending** file-level and inline review comments on a GitHub pull request to explain changes, rationale, and visible UI behavior for the author and reviewers. Use `gh` for GitHub operations.
 
-## Scope and selection
+## 1. Inspect PR and existing comments
 
-Use the requested PR; otherwise resolve the current branch's open PR. Ask if the target remains ambiguous. Inspect the complete diff, relevant surrounding code, and existing pending or published PR comments before choosing targets.
+Use the requested PR; otherwise resolve the current branch's open PR. Ask if the target remains ambiguous.
 
-Write a file-level summary when it helps reviewers understand the purpose of the change or how related edits fit together. Omit it for self-explanatory diffs under 30 changed lines (additions plus deletions). For larger diffs, base the decision on what the summary would clarify for reviewers. Skip files whose changes consist solely of routine version bumps or generated lockfile updates. Reuse or update an existing summary for the same file.
+Before choosing or editing targets, inspect:
+1. The complete current PR diff (`gh pr diff`) and relevant surrounding code.
+2. **Existing pending review comments** for the authenticated user—`gh pr view --comments` and `pulls/{pr}/comments` only return published comments, so list reviews via `gh api repos/{owner}/{repo}/pulls/{pr}/reviews` to find any `state: "PENDING"` review by the current user, then fetch its comments via `gh api repos/{owner}/{repo}/pulls/{pr}/reviews/{review_id}/comments`.
+3. **Published comments** (`pulls/{pr}/comments` and issue comments) to avoid duplicating existing coverage and to spot outdated published self-comments.
 
-Add inline comments only on non-trivial changes where the diff alone does not make the intent obvious—such as control-flow ordering, concurrency or race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip inline comments for renames, formatting, boilerplate, and self-explanatory edits. Avoid repeating the file summary or existing comments on the same change.
+## 2. Scope and selection
 
-## Comment format
+- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless a UI screenshot is needed, and skip routine version bumps or generated lockfile updates.
+- **Inline comments**: Add only on non-trivial changes where the diff alone does not make intent obvious—such as control-flow ordering, concurrency/race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip renames, formatting, boilerplate, and self-explanatory edits, and do not repeat the file summary.
+- **UI screenshots (when applicable)**: Decide from the diff and implementation (not just file type) whether a changed file alters rendered UI or user interaction (including stores, composables, APIs, or config with concrete visible effects). Skip browser and server work entirely if no files have meaningful visible UI changes.
 
-Write in the user's language (using `변경점` and `변경이유` in Korean, or `What changed` and `Why` in English). Use plain, everyday language that a reader with no prior context on the task or domain can follow—avoid unexplained jargon, internal abbreviations, or dense prose, and briefly clarify what unfamiliar tables, models, or concepts represent.
+## 3. UI observation and screenshot capture
+
+When a changed file has meaningful visible UI changes and a screenshot clarifies the change:
+- **Verify target code**: Confirm the preview or local server runs the PR's head/working code (via deployment SHA or local server). Start a server with established project commands if needed, without modifying app code, configuration, or lockfiles, and without resetting or stashing user work.
+- **Observe safely**: Use the available browser skill. Navigate through real menus and buttons using exact interface labels; do not bypass permissions/flags or trigger destructive or mutating actions (delete, payment, sharing, invitations)—use safe test data, cancel, or temporary isolated MSW mocks (removed after capture).
+- **Capture cleanly**: Capture the real browser viewport with navigation context and minimize personal data. Keep the original; optionally add thin red rectangles around changed regions on a separate copy via image postprocessing without altering the DOM.
+- **Choose minimal captures**: Default to 1 screenshot of the changed state. Use a Before/After pair only when comparing against base clarifies the visual change (omit Before if base cannot be reproduced), desktop + mobile only when layout/visibility differs across viewports, or 2–4 numbered steps when action order matters. Leave out screenshots if the screen is unreachable.
+- **Upload without leaving stray comments**: Upload with `gh pr comment --attach <file>#<alt text>` (upgrading `gh` first if `--attach` is unavailable), copy the resulting image URL(s) into the pending file-level comment, and immediately delete the temporary general comment. Do not edit the PR body to host images.
+
+## 4. Comment format
+
+Write in the user's language (`변경점` / `변경이유` in Korean, or `What changed` / `Why` in English). Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
 Format every comment with standalone bold section headers and flat `-` bullets (one concise point per bullet, no nested bullets or inline prose after the label), using a Before/After table for file-level `**변경점**`:
 
 - **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
-- **`**변경점**` (What changed)**: First give enough context on what feature, data, or flow this code belongs to so a reader does not need to open other files. For inline comments, summarize each key change as a short, plain-language bullet at the level of intent rather than narrating the diff line by line. For file-level comments, summarize the changed interfaces, functions, behaviors, or rules in a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |` or `| Before | After |`, using `없음` / `None` for newly added items).
-- **`**변경이유**` (Why)**: Explain in separate short bullets what problem, constraint, or limitation prompted the change, and what design goal or scope boundary this step serves.
+- **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the heading, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
+- **`**변경점**` (What changed)**: Give brief context on what feature, data, or flow this code belongs to. For inline comments, summarize intent in short bullets rather than narrating lines. For file-level comments, use a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |`, using `없음` / `None` for newly added items).
+- **`**변경이유**` (Why)**: Explain in separate short bullets what problem, constraint, or limitation prompted the change, and what design goal or scope boundary it serves.
+
+Inline comment example:
 
 ```markdown
 ### 제휴 수익을 account의 독립 원장으로 준비 (`AffiliateSale`)
@@ -54,10 +73,18 @@ File-level comment example:
 - 기존 정산 데이터와의 대조 및 롤백 가능성을 유지하기 위해 이관 추적 ID를 함께 남깁니다.
 ```
 
-## Publishing and safety
+## 5. Syncing outdated comments and safety
 
-Add comments as **draft pending review comments**. Use file-level review comments (`subject_type: file`) for summaries and anchor inline comments to the relevant diff lines. Do not submit the pending review unless explicitly asked, and do not modify code, commit, push, edit the PR body or title, or resolve existing threads.
+GitHub allows only one `PENDING` review per user per PR—always reuse the existing pending review when one exists rather than creating a second one.
 
-When re-running on an updated PR, sync your existing **pending** comments—keep valid ones, update or replace outdated ones, delete obsolete ones, and add only for newly uncovered changes—without modifying **published** or other reviewers' comments (report outdated published self-comments instead).
+When re-running on an updated PR, **audit every existing pending comment against the latest diff and current code**—never skip a file or comment solely because one already exists:
+- **Keep** pending comments whose table rows, bullets, symbols, line anchors, and attached screenshots still accurately match the current diff.
+- **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the summary table, rationale, or screenshot needs updating to match new commits.
+- **Delete and recreate** (`DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}`, then add to the pending review) when an inline comment's target line shifted (`position: null` or moved hunk), because `PATCH` cannot re-anchor `line` or `commit_id`.
+- **Delete** pending comments that are now obsolete (code reverted, file dropped from PR, or diff shrank to self-explanatory <30 lines without UI changes).
+- **Add** pending comments only for newly uncovered files or non-trivial hunks.
+- **Do not modify** published comments or other reviewers' comments; if your own published comments are now outdated, list them in the final report instead.
 
-Report the PR link, synced pending comments with their file and symbol locations, any outdated published comments, and major skipped areas.
+Do not submit the pending review unless explicitly asked, and do not modify code/tests, commit, push, edit the PR body or title, or resolve existing threads.
+
+Report the PR link, synced pending comments (kept / updated / recreated / deleted / added) with file and symbol locations, any attached screenshots, any outdated published self-comments, and major skipped areas.
