@@ -18,8 +18,8 @@ Present the proposed stack in the user's language (ordered PR titles, scope and 
 
 1. Create a backup ref at the original tip (for example, `git branch backup/<branch>-pre-split HEAD`) before rewriting any branch.
 2. Check `gh stack --help` and relevant subcommand help before use. Build the stack bottom-to-top from the base branch:
-   - If the original branch has an open PR, rebuild that branch as PR #1 so the PR updates in place instead of closing, then stack PR #2..#N on top with `gh stack`.
-   - Otherwise, create fresh stack branches from the base branch with `gh stack init` and `gh stack add`.
+   - **Orca (default when in Orca unless another tool is specified)**: Rebuild the original branch (reusing its worktree and any existing open PR) as PR #1. For PR #2..#N, create a child Orca worktree per layer (`orca worktree create --base-branch <prev-branch> --parent-worktree <prev-worktree>`, following `orca-cli`) and build each layer in its own worktree. Once the layers are ready, adopt them bottom-to-top with `gh stack init <branch-1> <branch-2> ... <branch-N>`.
+   - **Non-Orca environments**: If the original branch has an open PR, rebuild that branch as PR #1 so the PR updates in place instead of closing, then stack PR #2..#N on top with `gh stack add`. Otherwise, create fresh stack branches from the base branch with `gh stack init` and `gh stack add`. If the environment tracks work by thread/session, create or assign a separate thread per layer as appropriate.
 3. Run relevant build and test checks on each layer before starting the next; every layer must compile and pass on its own.
 4. Once the top layer is built, verify `git diff backup/<branch>-pre-split HEAD` is empty (aside from any explicitly agreed cleanup).
 
