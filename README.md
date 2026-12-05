@@ -70,7 +70,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 | [split-pr](engineering/skills/split-pr/SKILL.md) | Split a completed branch into a verified, reviewer-friendly PR stack using thin vertical slices or outside-in layers. |
 | [stack-pr](engineering/skills/stack-pr/SKILL.md) | Implement GitHub issues in parallel and build stacked PRs in dependency order. |
 | [explain-diff](engineering/skills/explain-diff/SKILL.md) | Explain public-interface changes read-only with before/after usage examples, compatibility impact, and optional visual HTML lessons. |
-| [self-comments](engineering/skills/self-comments/SKILL.md) | Add draft pending PR inline comments explaining what changed and why on non-trivial diff lines. |
+| [self-comments](engineering/skills/self-comments/SKILL.md) | Add or sync draft pending PR review comments with file summaries, inline explanations, and optional UI screenshots. |
 | [write-adr](engineering/skills/write-adr/SKILL.md) | Record an engineering decision, its context, and its rationale. |
 | [write-glossary](engineering/skills/write-glossary/SKILL.md) | Define project terms and establish a shared vocabulary in `GLOSSARY.md`. |
 
@@ -92,7 +92,6 @@ and tests. [Echo's library](experience/skills/echo/library/INDEX.md) holds curat
 | --- | --- |
 | [ui-design](product/skills/ui-design/SKILL.md) | Explore visual references and image mockups, refine a direction, and deliver design documentation or UI implementation. |
 | [value-first](product/skills/value-first/SKILL.md) | Review websites, UX, and READMEs for clear value, brand appeal, trust, and low cognitive load. |
-| [screen-comments](product/skills/screen-comments/SKILL.md) | Document changed PR screens with real screenshots and user-flow comments in the user's language on UI files. |
 
 ### Research and writing
 
