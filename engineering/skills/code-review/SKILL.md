@@ -18,7 +18,7 @@ Write findings and summaries using ISO 24495-1:2023 Plain Language principles.
 
 AI-generated changes can overcomplicate simple problems; question whether added code or tests are needed at all, and consider omission before adding another layer.
 
-Report findings with locations, evidence, and impact—including minor issues and nitpicks, since the main agent handles final triage and prioritization. For each finding, briefly suggest what to change and how it would address the issue. Say when no issue is found.
+Report findings with locations, evidence, and impact. For each actionable finding, briefly suggest what to change and how it would address the issue. Say when no actionable issue is found.
 ```
 
 Question blocks:
@@ -60,18 +60,18 @@ Question blocks:
 - Any redundant or low-signal tests whose costs outweigh their added confidence? Compare scenarios and assertions with existing tests beyond the diff, including public entrypoints. Prefer removal, consolidation, or extending an existing case when meaningful behavior, edge-case, and risk coverage is preserved.
 ```
 
-After all agents respond and before synthesizing the final findings, triage every candidate point through this question: `Does this feedback identify a real, evidenced issue, or is it false, unsupported, duplicate, contradicted, out of scope, or counterproductive (adding unnecessary complexity)?` Judge the feedback itself, not only whether another agent made the same point. Do not omit any candidate point. Assign `P0` through `P5` for every real, evidenced issue—do not label a real issue `SKIP` merely because its priority is low or it is a nitpick; assign `P4` or `P5` instead. Assign `SKIP` only when the candidate is not a real issue to act on (false, unsupported, duplicate, contradicted, out of scope, or counterproductive). `SKIP` never means remove the item: every candidate must remain in `Findings` with its priority and the reason for that judgment.
+After all agents respond and before synthesizing the final findings, triage every candidate point through this question: `Does this feedback identify a real, evidenced issue, or is it false, unsupported, duplicate, contradicted, out of scope, or counterproductive (adding unnecessary complexity)?` Judge the feedback itself, not only whether another agent made the same point. Do not omit any candidate point. Assign `P1` through `P5` for every real, evidenced issue—do not label a real issue `SKIP` merely because its priority is low or it is a nitpick; assign `P4` or `P5` instead. Assign `SKIP` only when the candidate is not a real issue to act on (false, unsupported, duplicate, contradicted, out of scope, or counterproductive). `SKIP` never means remove the item: every candidate must remain in `Findings` with its priority and the reason for that judgment.
 
 - Write in the user's language.
 - The main agent assesses finding validity and review coverage separately; close material coverage gaps before concluding, or state what remains unverified and why. Absence of findings is not evidence of sufficient coverage.
 - If a GitHub URL is supplied, use a bare, commit-pinned `blob` permalink with the smallest relevant line range in each `Location`.
 - Otherwise, use repository-relative paths.
-- `P0` is release-blocking, `P1` major, `P2` actionable, `P3` low-priority, `P4` minor, and `P5` nitpick.
+- `P1` major, `P2` actionable, `P3` low-priority, `P4` minor, and `P5` nitpick.
 
 ```markdown
 ## Findings
 
-### <P0|P1|P2|P3|P4|P5|SKIP> - <title>
+### <P1|P2|P3|P4|P5|SKIP> - <title>
 
 - Location: [path/to/file.ext](path/to/file.ext:Lx)
 - Kind: bug|performance|security|design|test|simplification|other
@@ -100,7 +100,7 @@ Add one comment per finding at the smallest relevant diff range, checking for ch
 Use this format in the user's language, including `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
 
 ```markdown
-### AI Review · <P0|P1|P2|P3|P4|P5> · <title>
+### AI Review · <P1|P2|P3|P4|P5> · <title>
 
 - **Kind:** <bug|performance|security|design|test|simplification|other>
 - **Evidence:** <observed behavior or code evidence, including the conditions that trigger the issue>
