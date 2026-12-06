@@ -11,6 +11,7 @@ Open every document whose topic relates to what you are building, reviewing, or 
 - Where should a new or renamed test go? → [Test file placement](test-file-placement.md)
 - Deciding which tests or layer coverage to add, keep, or trim for a change? → [Test value](test-value.md)
 - Should a response field or component control become public? → [Public contracts](public-contract.md)
+- Designing a schema migration, API split, or rollout plan—should you add compatibility shims or phased deployment? → [Backward compatibility](backward-compatibility.md)
 - Should an event describe an occurrence or request one handler action? → [Events and commands](events-and-commands.md)
 - Which logs or notifications will someone actually inspect? → [Operational signals](operational-signals.md)
 - Writing or reviewing a docstring, test description, or inline comment? → [Docstrings and comments](purpose-docstrings.md)
