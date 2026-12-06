@@ -38,6 +38,7 @@ Format every comment with standalone bold section headers and flat `-` bullets (
 
 - **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
 - **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the heading, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
+- **High-level Mermaid diagram (optional, file-level comments)**: When a single file's control flow, lock ordering, or state transitions changed substantially (not simple CRUD or config edits), optionally place one compact 4–6 node `mermaid` block (`flowchart LR` or `sequenceDiagram`, quoting labels with `()`, `:`, or `/`) above `**변경점**` to show the coarse-grained flow. Leave cross-file architecture diagrams to the PR body.
 - **`**변경점**` (What changed)**: Give brief context on what feature, data, or flow this code belongs to. For inline comments, summarize intent in short bullets rather than narrating lines. For file-level comments, use a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |`, using `없음` / `None` for newly added items).
 - **`**변경이유**` (Why)**: Explain in separate short bullets what problem, constraint, or limitation prompted the change, and what design goal or scope boundary it serves.
 

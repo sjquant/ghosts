@@ -23,9 +23,9 @@ description: When the user asks to publish, sync, or manage GitHub work, commit 
 - Write the summary like release notes: explain what changes for callers or users through the public interface; state breaking changes and required actions. For internal-only changes, state their purpose without inventing user-visible benefits.
 - Show a minimal before/after usage example for each materially changed public interface, including concrete inputs or actions and observable results. For additions or removals, show the supported usage and explain what became available or is no longer supported.
 - Put code and text-based requests and responses in fenced code blocks, not inline fragments. For UI changes, show the interaction and resulting state.
-- Keep the body concise, preferably within one screen without scrolling, without omitting required usage examples. Include files or implementation details only when essential for review.
+- Keep the body concise, preferably within one screen without scrolling (excluding any compact Mermaid diagram), without omitting required usage examples. Include files or implementation details only when essential for review.
 - Always group related points under subheadings or nested lists instead of one flat list.
-- Use a compact diagram for public-interface interactions or observable state transitions, or a table for behavior across cases, only when clearer than prose or a usage example; make it self-contained with concrete inputs/actions and observable outcomes, including internals only to explain relevant guarantees or tradeoffs.
+- Include a compact `mermaid` diagram (4–8 nodes, e.g., `flowchart LR` or `sequenceDiagram`, quoting labels that contain `()`, `:`, or `/`) when a PR spans 3 or more interacting components, async stages, or state transitions—preferring a diagram over prose or tables alone when execution order or boundaries matter. Keep it self-contained with concrete inputs/actions and observable outcomes, including internals only to explain relevant guarantees or tradeoffs. Use a table for behavior across cases when comparing variants.
 - Base the body on the final diff against the base branch. Recheck that diff before publishing, then remove intermediate iterations, reverted or removed work, review history, and abandoned approaches.
 
 ### Title and scope
