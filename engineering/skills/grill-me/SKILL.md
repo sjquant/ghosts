@@ -23,6 +23,8 @@ Format a round like this:
 ```md
 ❓ **Q1** - **<Question title>**: <Question, with choices when useful>
 
+<Optional 2–6 line snippet, Before → After, or A vs B comparison when choices change concrete code, config, UI, or behavior>
+
 ➡️ <Recommended answer>
 
 ---
@@ -31,6 +33,8 @@ Format a round like this:
 
 ➡️ <Recommended answer>
 ```
+
+Keep examples conditional and compact: add a snippet or `Before → After` comparison only when text alone forces the user to mentally simulate a concrete code, schema, or UX difference; omit it on abstract "why" or self-explanatory questions.
 
 Each round reshapes the tree. Settled decisions unblock their dependent
 questions; recompute the frontier and ask the next round. A question depending
