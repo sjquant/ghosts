@@ -3,6 +3,7 @@
 
 ## Changes
 - <The chosen solution direction and key behavioral changes>
+<!-- For public API or SDK changes, include examples from api_snippet.md here. -->
 
 ## Verification
 - <Checks run and manual verification performed, with their results>
