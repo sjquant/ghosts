@@ -29,7 +29,7 @@
       "target": "skills",
       "name": "cram",
       "source": "sjquant/cram",
-      "ref": "920716c8063bbb2aa3e65db8687077a5e82f917b",
+      "ref": "2a0698dbe877c884cf5909255852b8d4a3f30102",
       "disable-model-invocation": true
     },
     {
