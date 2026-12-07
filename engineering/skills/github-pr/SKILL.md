@@ -22,6 +22,7 @@ description: When the user asks to publish, sync, or manage GitHub work, commit 
 - Write for a reviewer who may not know the repository or the work's prior context. Use direct language, preserve precise domain terms, and make essential premises explicit.
 - Write the summary like release notes: explain what changes for callers or users through the public interface; state breaking changes and required actions. For internal-only changes, state their purpose without inventing user-visible benefits.
 - Show a minimal before/after usage example for each materially changed public interface, including concrete inputs or actions and observable results. For additions or removals, show the supported usage and explain what became available or is no longer supported.
+- For public API or SDK changes, read [templates/api_snippet.md](templates/api_snippet.md) and use it for the usage examples. Place the examples under the relevant change in the PR body and preserve the repository's required headings.
 - Put code and text-based requests and responses in fenced code blocks, not inline fragments. For UI changes, show the interaction and resulting state.
 - Keep the body concise, preferably within one screen without scrolling (excluding any compact Mermaid diagram), without omitting required usage examples. Include files or implementation details only when essential for review.
 - Always group related points under subheadings or nested lists instead of one flat list.
