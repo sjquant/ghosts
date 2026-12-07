@@ -4,19 +4,19 @@
       "target": "skills",
       "name": "insane-search",
       "source": "fivetaku/insane-search",
-      "ref": "82211894339e45e7e848c54d47ef4743460bd5df"
+      "ref": "566e694ade88dcfac8c4e083b42f82cef5ca9508"
     },
     {
       "target": "skills",
       "name": "obsidian-cli",
       "source": "kepano/obsidian-skills",
-      "ref": "462a27fa456e43a68bd645fef457217326bfd369"
+      "ref": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
     },
     {
       "target": "skills",
       "name": "context7-cli",
       "source": "upstash/context7",
-      "ref": "f1872ebb2f3d943b293bb86fdc0c2905988820d9"
+      "ref": "fc8cf8b2331e83072a0562f3a4854ba57a027170"
     },
     {
       "target": "skills",
@@ -29,14 +29,14 @@
       "target": "skills",
       "name": "cram",
       "source": "sjquant/cram",
-      "ref": "7d6c596732a18348529351399014d17ba29544b2",
+      "ref": "920716c8063bbb2aa3e65db8687077a5e82f917b",
       "disable-model-invocation": true
     },
     {
       "target": "skills",
       "name": "pr-tour",
       "source": "YunSinLee/pr-tour",
-      "ref": "95a634f42fc655bcb89f652d2a734c32a61952ae",
+      "ref": "fa31dd717bf559b52bb3d73e1751791ca18bdb82",
       "disable-model-invocation": true
     }
   ]
