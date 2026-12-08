@@ -5,7 +5,7 @@ description: Use only when the user explicitly requests a code review or invokes
 
 Review the change read-only; the main agent may write pending PR comments only through the follow-up below. Use two general subagents by default. Give each the change context, the common instructions below, and its assigned question blocks. Do not add roles, review commands, or extra prompts.
 
-Before assigning questions, the main agent identifies the key assumptions the change depends on and the affected boundaries, then uses them to guide its own verification in proportion to risk.
+Before assigning questions, the main agent identifies the key assumptions the change depends on, the affected boundaries, and 1–2 canonical same-layer sibling files (preferring recently updated, non-deprecated peers), shares them in the common context for all reviewers, and uses them to guide its own verification in proportion to risk.
 
 Consider every question below. Mark irrelevant questions `N/A — <reason>`. The main agent answers each applicable question. Assign applicable questions once across the selected subagents without overlap.
 
@@ -18,16 +18,16 @@ Write findings and summaries using ISO 24495-1:2023 Plain Language principles.
 
 AI-generated changes can overcomplicate simple problems; question whether added code or tests are needed at all, and consider omission before adding another layer.
 
-Report findings with locations, evidence, and impact. For each actionable finding, briefly suggest what to change and how it would address the issue. Say when no actionable issue is found.
+Report findings with locations, evidence, and impact. For each actionable finding, briefly suggest what to change and how it would address the issue. When no actionable issue is found, say so and list the files, callers, or paths inspected to verify it.
 ```
 
 Question blocks:
 
 ```text
 - Any correctness risks, including bugs or unhandled edge cases?
-- Any race conditions, resource leaks, or lifecycle ordering risks?
+- Any race conditions, partial-failure/atomicity bugs, non-idempotent retries, resource leaks, or lifecycle ordering risks?
 - Any performance bottlenecks or scalability concerns?
-- Any security issues?
+- Any security issues—such as missing authentication/authorization (ownership/role checks) or unvalidated input crossing trust boundaries?
 ```
 
 ```text
@@ -40,7 +40,7 @@ Question blocks:
 - Any design or API issues from the intended caller’s perspective, using outside-in and deep-module perspectives?
 - Does the module expose internal collaboration methods or make callers manage state, lifecycle, ordering, or other hidden obligations?
 - Any awkward call sites, leaky abstractions, circular dependencies, or dependency-direction issues?
-- Any unjustified departures from patterns used by nearby code or code serving similar purposes, including naming, structure, error handling, or abstraction level? Prefer established conventions unless the task provides a concrete reason to differ.
+- Any unjustified departures from patterns used by same-layer sibling files (including other domains beyond the diff) or nearby code—such as naming suffixes, dependency wiring, metadata, idioms, error handling, abstraction level, or comment/log tone? Inspect the shared canonical siblings (or 1–2 recently updated, non-deprecated peers in the same horizontal layer) to verify, and report confirmed convention drift as `P4` or `P5` rather than omitting it unless there is a concrete reason to differ.
 - Does the change patch a symptom (such as swallowing errors, defensive null checks, or retry/timing workarounds) instead of addressing the root cause, leave identical bugs or inconsistencies in sibling code paths, or introduce hidden ordering, shared-state, or external assumptions that increase future change risk?
 ```
 
@@ -77,7 +77,7 @@ After all agents respond and before synthesizing the final findings, triage ever
 - Kind: bug|performance|security|design|test|simplification|other
 - Triage: <priority> — <why this feedback received this priority, including why it is invalid, unsupported, or counterproductive when priority is `SKIP`>
 - Evidence: <why this matters>
-- Impact: <concrete consequence of the issue>
+- Impact: <concrete consequence of the issue, or convention drift / maintenance friction for P4–P5 items>
 - Suggested fix: <what to change and how it addresses the issue>
 
 ## Review Summary
