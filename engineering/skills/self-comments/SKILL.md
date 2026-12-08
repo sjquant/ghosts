@@ -17,7 +17,7 @@ Before choosing or editing targets, inspect:
 
 ## 2. Scope and selection
 
-- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. When a PR spans multiple files across layers, note the recommended reading order or next linked file in the entry-point summary. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless a UI screenshot is needed, and skip routine version bumps or generated lockfile updates.
+- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless a UI screenshot is needed, and skip routine version bumps or generated lockfile updates.
 - **Inline comments**: Add only on non-trivial changes where the diff alone does not make intent obvious—such as control-flow ordering, concurrency/race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip renames, formatting, boilerplate, and self-explanatory edits, and do not repeat the file summary.
 - **UI screenshots (when applicable)**: Decide from the diff and implementation (not just file type) whether a changed file alters rendered UI or user interaction (including stores, composables, APIs, or config with concrete visible effects). Cover every eligible changed file on that file itself rather than moving coverage to unchanged consumers; for shared components or logic, check all affected apps/screens and reuse captured screenshots where appropriate while explaining each file's own change. Skip browser and server work entirely if no files have meaningful visible UI changes.
 
@@ -78,7 +78,7 @@ File-level comment example:
 **변경이유**
 - `PartnerSales`는 파트너 자격이 필요한 상품 수익용이라 제휴마케팅과 정산 원장을 분리해야 요율 변경이나 소급 정산 시 서로 영향을 주지 않습니다.
 - 기존 테이블에 플래그 컬럼을 추가하는 대신 원장을 나눈 이유는 향후 정산 주기·취소 정책을 독립적으로 바꿀 수 있게 하기 위함입니다.
-- 이 단계에서는 기존 쓰기 경로를 바꾸거나 과거 데이터를 삭제하지 않습니다. (다음 읽기: `AffiliateSettlementRepository` 쿼리)
+- 이 단계에서는 기존 쓰기 경로를 바꾸거나 과거 데이터를 삭제하지 않습니다.
 ```
 
 ## 5. Syncing outdated comments and safety
