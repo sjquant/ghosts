@@ -34,26 +34,32 @@ For every changed file that alters rendered UI or user interaction:
 
 Write in the user's language (`변경점` / `변경이유` in Korean, or `What changed` / `Why` in English). Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
-Format every comment with standalone bold section headers and flat `-` bullets (one concise point per bullet, no nested bullets or inline prose after the label), using a Before/After table for file-level `**변경점**`:
+Format every comment with standalone bold section headers, a `Before`/`After` table for `**변경점**`, and flat `-` bullets (one concise point per bullet, no nested bullets or inline prose after the label):
 
 - **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
 - **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the heading, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
 - **High-level Mermaid diagram (optional, file-level comments)**: When a single file's control flow, lock ordering, or state transitions changed substantially (not simple CRUD or config edits), optionally place one compact 4–6 node `mermaid` block (`flowchart LR` or `sequenceDiagram`, quoting labels with `()`, `:`, or `/`) above `**변경점**` to show the coarse-grained flow. Leave cross-file architecture diagrams to the PR body.
-- **`**변경점**` (What changed)**: Give brief context on what feature, data, or flow this code belongs to. For inline comments, summarize intent in short bullets rather than narrating lines. For file-level comments, use a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |`, using `없음` / `None` for newly added items).
-- **`**변경이유**` (Why)**: Explain in separate short bullets what problem, constraint, or limitation prompted the change, and what design goal or scope boundary it serves.
+- **`**변경점**` (What changed)**: Use a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |`, using `없음` / `None` for newly added items) with brief context on what feature, data, or flow this code belongs to. For inline comments, summarize behavioral or intent differences rather than narrating syntax line by line; for tricky ordering, branching, or concurrency changes, add a one-line concrete trace (`상황 → 경로 → 결과`) below the table when it clarifies behavior faster than prose.
+- **`**변경이유**` (Why)**: Explain in separate short bullets: what problem, constraint, or limitation prompted the change; why simpler or obvious alternatives were not chosen when non-obvious; and what existing behavior or data remains unchanged (blast-radius boundary), stating any external caller or table fact the rationale relies on.
 
 Inline comment example:
 
 ```markdown
-### 제휴 수익을 account의 독립 원장으로 준비 (`AffiliateSale`)
+### 정산 취소 검증 순서를 마감 시각보다 앞당김 (`cancel_settlement`)
 
 **변경점**
-- 제휴 코드 소유자의 수익을 저장할 별도 테이블에 판매금액·수익금·승인 시각·정산 반영 여부를 보존합니다.
-- 기존 행 ID는 이관을 되돌릴 때 복원할 수 있도록 별도로 보관합니다.
+
+| 항목 | Before | After |
+| --- | --- | --- |
+| 검증 순서 | 마감 시각 확인 → 상태·이관 여부 확인 | 상태·이관 여부 확인 → 마감 시각 확인 |
+| 마감 이후 이미 취소된 건 | 마감 오류(`DeadlinePassed`) 반환 | 이미 취소됨(`AlreadyCancelled`) 또는 이관됨(`AlreadyMigrated`) 반환 |
+
+- 예시 흐름: `마감 이후 + 이미 이관된 건 취소 요청 → 이관 여부 먼저 확인 → AlreadyMigrated 반환`
 
 **변경이유**
-- `PartnerSales`는 종목예측 등 파트너 상품의 수익도 담고 있지만, 제휴마케팅에는 파트너 자격이 필요하지 않습니다.
-- 수익의 발생 유형을 저장소로 구분하고 당시 금액을 보존하기 위한 준비이며, 이 단계에서는 기존 쓰기를 바꾸거나 과거 데이터를 삭제하지 않습니다.
+- 마감 시각을 먼저 검사하면 이미 처리되거나 이관된 건도 마감 오류로 덮여, 운영자·호출자가 실제 상태를 알 수 없습니다.
+- 오류 메시지를 합치지 않고 순서를 바꾼 이유는 호출부가 `AlreadyMigrated` 코드로 이관 완료 화면을 분기하기 때문입니다.
+- 정산 신청 경로(`request_settlement`)의 검증 순서와 기존 마감 시각 정책은 변경하지 않았습니다.
 ```
 
 File-level comment example:
@@ -70,8 +76,9 @@ File-level comment example:
 | 이관 추적용 ID | 없음 | `legacyPartnerSaleId`로 기존 행과 매핑 보관 |
 
 **변경이유**
-- 파트너 상품과 제휴마케팅의 정산 원장을 분리해 요율 변경이나 소급 정산 시 서로 영향을 주지 않도록 합니다.
-- 기존 정산 데이터와의 대조 및 롤백 가능성을 유지하기 위해 이관 추적 ID를 함께 남깁니다.
+- `PartnerSales`는 파트너 자격이 필요한 상품 수익용이라 제휴마케팅과 정산 원장을 분리해야 요율 변경이나 소급 정산 시 서로 영향을 주지 않습니다.
+- 기존 테이블에 플래그 컬럼을 추가하는 대신 원장을 나눈 이유는 향후 정산 주기·취소 정책을 독립적으로 바꿀 수 있게 하기 위함입니다.
+- 이 단계에서는 기존 쓰기 경로를 바꾸거나 과거 데이터를 삭제하지 않습니다.
 ```
 
 ## 5. Syncing outdated comments and safety
