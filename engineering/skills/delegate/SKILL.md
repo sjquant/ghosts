@@ -5,9 +5,11 @@ description: Use when the user asks to hand work to another agent or supervise d
 
 Default to Orca for new delegations unless the user specifies another tool. When continuing an existing session, use the tool managing that session. A request for Claude Code or Codex as the receiving agent does not by itself change the delegation tool.
 
-For Orca, follow the applicable `orca-cli` or `orchestration` skill. For Paseo, Claude Code, Codex, or another tool, use the session controls available in the current environment. Read the applicable skill or tool instructions; consult official documentation or CLI help when needed to determine how to launch an agent, inspect its result, and send follow-up instructions.
+For Orca, default to supervised orchestration (`orchestration` skill, `worker-start` with `--keep-open`) rather than a full handoff, so the user can keep using the worker's chat after completion unless they ask to close it. Use `orca-cli` only when the user asks for a full handoff with nothing expected back. For Paseo, Claude Code, Codex, or another tool, use the session controls available in the current environment.
 
-Keep the recipient's agent or session identifier and reuse it for follow-ups.
+Placement and identifiers:
+- In a project workspace, start local workers in `current` or `new-child` (omit `--repo`). From a bot or outside the target checkout, resolve the target machine and repo first: pass `--repo` for new worktrees or reuse an existing worktree selector (`worktree ps`).
+- Keep and reuse the recipient's identifier for follow-ups: `dispatch:<dispatch_id>` for Orca workers, `bot:<name>` (`question` or `handoff`) for bots, or the session/terminal handle for other tools. Wait for Orca's wakeup instead of polling.
 
 Before continuing an existing thread, read the user's added instructions.
 
@@ -20,7 +22,7 @@ Prefer Markdown with bullets for the brief. Follow ISO 24495-1:2023 Plain Langua
 
 Do not restate referenced content, reminders to read root instructions, general development or testing guidance, or skill-internal procedures and report formats. Do not omit important decisions or constraints for brevity.
 
-For delegated implementation, send the task and the complete workflow in one prompt. Unless the user excludes a stage, include these instructions for the recipient:
+For delegated implementation, put a concise task goal on the first line (Orca workers use line 1 as the Task title), then include the brief and the complete workflow in one prompt. Unless the user excludes a stage, include these instructions for the recipient:
 
 ```text
 1. Implement the task with $ghosts:coding (verifying and committing each milestone in order when given a multi-milestone spec).
