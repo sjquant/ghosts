@@ -10,13 +10,14 @@
       "target": "skills",
       "name": "obsidian-cli",
       "source": "kepano/obsidian-skills",
-      "ref": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "sourcePath": "plugins/obsidian",
+      "ref": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5"
     },
     {
       "target": "skills",
       "name": "context7-cli",
       "source": "upstash/context7",
-      "ref": "fc8cf8b2331e83072a0562f3a4854ba57a027170"
+      "ref": "927e4d467e5872c940a6425d4a061998942f517d"
     },
     {
       "target": "skills",
@@ -37,6 +38,13 @@
       "name": "pr-tour",
       "source": "YunSinLee/pr-tour",
       "ref": "fa31dd717bf559b52bb3d73e1751791ca18bdb82",
+      "disable-model-invocation": true
+    },
+    {
+      "target": "skills",
+      "name": "isometric-technical-drawing",
+      "source": "Smintfy/skills",
+      "ref": "1cb584c4505c3db2776c5bdee6e7189f335b980e",
       "disable-model-invocation": true
     }
   ]
