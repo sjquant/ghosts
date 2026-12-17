@@ -7,6 +7,7 @@ Open every document whose topic relates to what you are building, reviewing, or 
 - A script entry point hides fetching, processing or persistence. Should those stages be visible? → [Entry-point flow](entry-point-flow.md)
 - A name suggests the wrong state or action. What should callers predict? → [Names and effects](names-and-effects.md)
 - Two variables or declarations represent the same fact. Store both or derive one? → [Repeated state](single-source-state.md)
+- Should an endpoint test create its starting data through another API call or a database fixture? → [API test setup](api-test-setup.md)
 - Understanding a test requires jumping between parameters, body and helpers. Where should its conditions be visible? → [Test scenarios](visible-test-scenarios.md)
 - Where should a new or renamed test go? → [Test file placement](test-file-placement.md)
 - Deciding which tests or layer coverage to add, keep, or trim for a change? → [Test value](test-value.md)
