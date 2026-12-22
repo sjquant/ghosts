@@ -8,36 +8,21 @@ Create a presentation in the user's language. Each advance reveals one meaningfu
 
 ## Find the lesson
 
-Start from what the audience already knows and one outcome they should be able to predict or explain. Use the supplied material and verify key claims, numbers, and edge cases against primary sources. Distinguish illustrative values from measurements. Attach compact source links to the relevant slides. Keep the conclusion as the last slide.
+A short prompt delegates the choice of scope to you. Use the request, earlier questions and source material to infer what the reader is trying to do. Assume they know the basics of their field and are new to this particular system. Start with the question they would ask in their own words.
 
-### When given a PR, diff, or repository
+For a PR, read the diff, callers and tests. If the user names the whole change, open with the task that was hard before. Assume the system is ready and follow one ordinary use all the way to the result. Explain each part when the example first needs it. Only then step back to explain how the system gets ready, what merging alone does, and which work repeats. Explain a surprising dependency through its cause before giving procedural steps. Skip setup entirely if irrelevant. If the user names a specific question, start there instead.
 
-Default to a **conceptual primer** even when the user simply says "explain this PR." Assume a capable reader who has never opened the change. Give a change walkthrough only when explicitly requested.
+Use anonymous examples, preserve domain terms and omit private identifiers. Give a file walkthrough only on request. Verify key claims against primary sources, label illustrative numbers and cite compact public sources.
 
-Read the diff, surrounding behavior, and regression tests. Work backward from the decisions a reviewer must judge. What did the system assume? What can break that assumption? Which guarantee matters, who enforces it, and where does it end? Choose the smallest set of prerequisites that explains those decisions. Introduce the relevant actors, resources, constraints, and timing before asking the learner to reason about them.
+## Follow one example
 
-Assume a developer who knows basic programming but needs design context. Use an anonymous example in the original domain. Keep technical nouns in labels and prose (request, DB, Redis, JWT). Avoid a parallel world of clerks and paper slips the reader must translate back into code. Connect adjacent decisions through their shared principle, then test transfer with a different situation. For example, a stale cache fill and a delayed account update both depend on whether an earlier observation still holds. Include enough context to explain why the tempting alternative fails. Leave out PR numbers, project names, file paths, private links, and implementation inventories. Cite public conceptual sources. The learner should be able to predict a failure and explain the design tradeoff before opening the code.
+Let each scene answer a question raised by the previous one. Introduce a technical term when the reader can see the job it does. Keep the same example and identities in view. Separate events when their timing affects the explanation. Leave the previous observation beside the new state when they differ.
 
-## Teach through a worked example
+Pause where two outcomes seem plausible. Show enough evidence to predict the result, without revealing it in an earlier scene, headline, drawing or caption. If a title asks for a prediction, keep the answer off that slide, including the caption. Show what happened and why on the next advance. Use a replay, counterexample or transfer exercise only when it resolves a real misconception. Skip detours that merely repeat the point.
 
-Assume the reader is new to the mechanism. Decide what they must understand before each prediction. Spend slides on the missing reasoning. Cut peripheral topics before compressing the central example. The short demo below illustrates rendering only, not lesson length.
-
-- **Problem framing.** Open with the job to be done and the constraint that makes it hard. State the central question in terms the audience already knows. For a conceptual topic, begin with the phenomenon to explain. Avoid leading with a bug, acronym or solution that needs unexplained machinery.
-- **Mental model.** Build the smallest ordinary case from first principles. Show where the source of truth lives, what counts as success, and how one operation works end to end. Illustrate each prerequisite in use. Only then change one condition (load, timing, failure) and let the learner see what breaks.
-- **Design rationale.** For each major mechanism, show the pressure that motivates it, try the obvious alternative, and expose its precise limit. Trace how the new mechanism addresses that limit and what it costs. Distinguish efficiency from correctness. Connect chapters through the unresolved question from the preceding slide.
-- **Segmenting.** Advance one cognitive step per slide. Split a business event into its observable effects whenever they happen separately. Freeze just before the critical action. Keep the earlier observation visible beside current reality, including the value that did *not* change. A reader should never have to reconstruct a hidden value from memory.
-- **Prediction and reveal.** Ask a question the reader can answer from evidence already on screen. Stop there. Keep the answer out of the title, drawing and caption until the next advance. Show the unexpected outcome, then explain exactly which assumption failed. Let the need for a remedy emerge before introducing it.
-- **Concrete to abstract.** Rewind to the same snapshot and change one rule. Replay through the point of divergence. Explain why the new outcome follows and what the remedy cannot guarantee. Give the technique its conventional name and a plain-language definition once the reader has seen it work.
-- **Transfer.** Present a fresh situation that looks different but depends on the same principle. Pause for a prediction, then connect the two cases explicitly.
-- **Synthesis and closure.** After any transfer exercise, return to the opening scene. Replay it with the mechanisms working together. Answer the original question explicitly, distinguish what each mechanism guarantees, and name a remaining limit. Finish on a reusable decision rule, never a side case, calculation, new term or list of links.
-
-For example, start with one request reading current access rights. Show why repeated reads cost something before introducing a cache. Establish what a cache hit and miss mean. Then overlap two misses. Once sharing is clear, ask whether a request after revocation can safely join the earlier read. Keep the same user's state consistent across scenes. Label every rewind or new scenario.
+Return to the opening example and answer the question directly. Check against the original request: could someone who has only seen these slides explain the outcome and its important limit? If a step requires hidden knowledge, supply it where it first matters. If the ending only explains a side case, change the outline.
 
 Use a conversational teaching voice in the reader's language. Point to a specific detail, pause, and reason alongside the learner. In Korean, prefer natural spoken endings such as “방금 읽어 둔 값은 그대로예요. 여기서 잠깐 멈춰 볼게요.” Avoid a succession of terse report headings or repeated rhetorical questions.
-
-## Check the teaching sequence
-
-Read the opening question and the takeaway together. Does the takeaway resolve the question? Then read in order without access to the source. At each turning point, can a newcomer explain what changed, what stayed true, and why the next action is possible? If an answer depends on an unstated rule, insert the missing scene before the question. If a diagram reveals the solution early, delay that layer. Preserve this pacing even for a short prompt.
 
 ## Start from the working deck
 
