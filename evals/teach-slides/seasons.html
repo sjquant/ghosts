@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서울의 1월과 햇빛</title><style>
-*{box-sizing:border-box}
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울의 1월</title><style>*{box-sizing:border-box}
 body{margin:0;background:#090b10;color:#f7f9ff;font-family:system-ui,sans-serif;word-break:keep-all}
 main{width:min(100%,166svh);margin:auto;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3.6svh;padding:8svh min(7vw,12svh) 5svh}
 footer{display:flex;align-items:center;gap:1em;color:#9baabd;font-size:14px}
@@ -37,8 +37,11 @@ main:is([data-beat=transition],[data-beat=reveal]) p{font-size:clamp(29px,min(5v
 main[data-beat="thanks"]{padding-block:0;grid-template-rows:1fr;place-items:center;text-align:center}
 main[data-beat="thanks"] h1{grid-row:1}
 main[data-beat="thanks"] footer{display:none}
-footer span{white-space:nowrap} @media(max-width:600px){.keys{font-size:11px}} </style><main><h1></h1><figure></figure><p aria-live="polite"></p><footer><output></output><progress></progress><span><span class="keys">스페이스로 다음 · Shift와 함께 이전</span><span class="tap">왼쪽 끝은 이전 · 나머지는 다음</span></span></footer></main><script>
-// Use the same center and dimensions for drawing and routing. Trusted SVG markup only.
+</style>
+<main>
+<h1></h1><figure></figure><p aria-live="polite"></p>
+<footer><output></output><progress></progress><span><span class="keys">스페이스로 다음 · 시프트와 함께 누르면 이전</span><span class="tap">왼쪽 끝은 이전 · 나머지는 다음</span></span></footer></main>
+<script>// Use the same center and dimensions for drawing and routing. Trusted SVG markup only.
 function actor(id,x,y,w,h){
  if(!id||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)throw Error('Invalid actor: '+id)
  return {id,x,y,w,h}
@@ -96,59 +99,61 @@ function present(slides){
   move(index+(e.clientX<innerWidth*.25?-1:1))
  })
  addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('button,select,input,textarea,[contenteditable]'))return
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('a,button,select,input,textarea,[contenteditable]'))return
   const target={' ':index+(e.shiftKey?-1:1),PageDown:index+1,PageUp:index-1,ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:slides.length-1}[e.key]
   if(target!==undefined){e.preventDefault();if(!e.repeat)move(target)}
  })
  addEventListener('resize',()=>show(index))
  show(0)
 }
-const gold='#ffce69',blue='#62c5ff',gray='#a5b6cc'
-const label=(x,y,t,c='white')=>`<text x="${x}" y="${y}" font-size="21" fill="${c}" text-anchor="middle">${t}</text>`
-const path=(d,c,w=3,a=false)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" class="${a?'trace':''}" pathLength="1"/>`
-const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
-const source='<small><a href="https://spaceplace.nasa.gov/seasons/en/" target="_blank" rel="noopener">NASA 어린이 과학 교실 · 계절의 원인</a></small>'
-function earth(south=false){return phone=>{
- let art=label(66,90,'1월 초')+label(66,135,'햇빛',gold)
- for(let y=158;y<=258;y+=25)art+=path('M10 '+y+'H'+(264-Math.sqrt(110**2-(y-200)**2)),gold,2,true)
- art+=dot(264,200,110,'#15283d')+'<path d="M264 90a110 110 0 0 0 0 220Z" fill="#317dad"/>'+
- '<g transform="translate(264 200) rotate(23)">'+path('M0 -143V143',gray)+path('M-110 0H110',gray,2)+'</g>'+label(325,52,'북극')+label(202,361,'남극')+label(366,273,'적도',gray)
- const x=south?156:210,y=south?221:104
- art+=`<g class="arrive">${dot(x,y,7,gold)}${path('M'+x+' '+y+'l-42 '+(south?65:-40),gold,2)}${label(x-58,south?310:52,south?'시드니':'서울',gold)}</g>`
- return ['0 0 410 380',art]
+</script><script>
+const gold='#ffd16a',sky='#79dcff',gray='#acbdd3'
+const txt=(x,y,t,c='white',z=23)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${z}">${t}</text>`
+const line=(d,c,w=3,a=false)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" pathLength="1" class="${a?'trace':''}"/>`
+function globe(k){return phone=>{
+let a=`<circle cx="40" cy="190" r="40" fill="${gold}"/>`+txt(40,264,'태양',gold)
+for(let y of [-65,0,65])a+=line('M95 '+(190+y)+' H'+(285-Math.sqrt(10000-y*y)),gold,3,k===1)
+a+=`<g transform="translate(285 190)"><circle r="100" fill="#192947" stroke="#5488ae"/><path d="M0 -100A100 100 0 0 0 0 100Z" fill="#21658a"/><g transform="rotate(23)"><path d="M-100 0H100" stroke="#98cde4" stroke-dasharray="6 5"/>${line('M0 -134V134','white')}</g>${txt(61,-136,'북극')}${txt(-62,158,'남극')}${txt(56,6,'밤',gray,19)}${txt(-49,9,'낮','white',19)}<circle cx="-49" cy="-87" r="7" fill="${sky}"/>${txt(-72,-105,'서울',sky)}`
+if(k>=2)a+=line('M-166 -87H-49',gold,4,k===2)+line('M-103 -57L5 -117',sky,4,k===2)
+if(k===3||k===4)a+=`<circle cx="-98" cy="19" r="7" fill="${gold}"/>`+txt(-141,60,'시드니',gold)+line('M-170 19H-98',gold,4,k===3)+line('M-109 -37L-87 75',gold,4,k===3)
+a+='</g>'
+if(k===4||k===6)a+='<g class="arrive">'+txt(102,phone?392:34,k===4?'시드니 · 여름':'서울 · 겨울',k===4?gold:sky)+'</g>'
+return ['0 0 420 '+(phone?412:364),a]
 }}
-function pair(step){return phone=>{
- let art=''
- for(let j=0;j<2;j++){
- let x=phone?0:j*455,y=phone?j*268:0
- art+=`<g transform="translate(${x} ${y})">`+label(210,25,j?'서울의 1월':'서울의 7월',j?blue:gold)+path('M12 200H408',gray)
- if(step==='sky'||step==='both'){
- let h=j?132:62,w=j?110:175
- art+=path(`M${210-w} 200Q210 ${2*h-200} ${210+w} 200`,gold,3,true)+`<g class="arrive">${dot(210,h,15,gold)}${label(210,238,j?'낮은 해 · 짧은 낮':'높은 해 · 긴 낮')}</g>`
- }else if(!j||step>0){
- let dx=j?183:32,span=j?60:31
- for(let k=-1;k<=1;k++){
- let end=263+k*span
- art+=path(`M${end-dx-k*span*dx*dx/(dx*dx+11236)} ${94-k*span*106*dx/(dx*dx+11236)}L${end} 200`,gold,3,j||!step)
- }
- art+=`<g class="${j||!step?'arrive':''}">${path('M'+(263-span)+' 200h'+2*span,gold,9)}${label(263,239,j?'넓게 퍼져요':'좁게 모여요')}</g>`
- }
- art+='</g>'
- }
- return [phone?'0 0 420 524':'0 0 875 262',art]
-}}
+const pair=k=>phone=>{
+let art=''
+for(let i=0;i<2;i++){
+let low=i===1,b=low?72:37,dx=low?172:40,h=low?99:149,c=low?sky:gold
+let active=k===i
+art+=`<g transform="translate(${phone?0:i*442} ${phone?i*300:0})">`+txt(210,28,low?'서울의 1월':'서울의 7월',c,26)+line('M16 208H404','#708398',4)
+if(!low||k>=1){
+for(let j=-2;j<=2;j++){
+let x=270+j*b/2
+art+=line(`M${x-dx} ${208-h}L${x} 208`,gold,4,active)
+}
+art+='<g class="'+(active?'arrive':'')+'">'+line('M'+(270-b)+' 208h'+2*b,gold,10)+txt(270,236,low?'넓게 퍼져요':'좁게 모여요',gold,21)+'</g>'
+}
+if(k>=2){
+let r=low?73:112
+art+=line('M20 279H400','#283751',12)+line('M'+(210-r)+' 279h'+2*r,c,12,k===2)+txt(61,266,'밤',gray,18)+txt(359,266,'밤',gray,18)+txt(210,270,low?'짧은 낮':'긴 낮',c,19)
+}
+art+='</g>'
+}
+return ['0 0 '+(phone?'420 600':'862 300'),art]
+}
+const slide=(title,cap,draw)=>['',title,cap+'<small><a href="https://spaceplace.nasa.gov/seasons/en/" target="_blank">미 항공우주국</a> · <a href="https://www.weather.gov/fsd/season" target="_blank">미 국립기상청</a></small>',draw]
 present([
-beat('title','태양에 가장 가까운 1월 초, 서울은 왜 추울까요?','서울 운동장에 하루 동안 닿는 햇빛을 따라가 봐요.'),
-['','1월에는 북극 쪽이 태양에서 멀어지도록 기울어요','지구가 도는 중심선을 자전축이라고 해요. 왼쪽에서 햇빛이 오는데, 자전축의 북쪽 끝은 오른쪽으로 기울어 있죠. 서울은 적도 위쪽인 북반구에 있어요.'+source,earth()],
-['','서울에서 보면 한낮에도 해가 낮게 떠요','자전축이 기울어진 방향은 지구가 태양을 도는 동안 거의 그대로예요. 반년 뒤인 7월엔 북극 쪽이 태양을 향해서 서울의 한낮 해도 높아져요. 그림은 해가 지나는 길을 단순하게 그린 거예요.',pair('sky')],
-['','해가 높으면 햇빛이 좁은 곳에 모여요','운동장을 옆에서 본 모습이에요. 노란 선 세 개가 한 다발의 햇빛이에요. 땅에서 빛이 닿은 부분의 길이를 눈여겨보세요.',pair(0)],
-['','같은 양의 빛을 비스듬히 비춰 볼게요','빛 다발의 굵기는 그대로인데 빛이 닿는 땅은 더 넓어졌어요. 운동장 한 칸이 받는 에너지는 어느 쪽이 더 적을까요?',pair(1)],
-['','1월엔 한 칸에 돌아오는 에너지가 적어요','같은 에너지를 더 많은 칸이 나눠 받으니까요. 그래서 같은 시간 동안 햇빛을 받아도 1월의 운동장은 덜 데워져요.',pair(2)],
-['','1월에는 햇빛을 받는 시간도 짧아요','지구가 하루에 한 바퀴 돌 때 서울은 1월에 밤 쪽을 더 오래 지나가요. 해가 늦게 뜨고 일찍 지니 땅을 데울 시간도 줄어들죠.',pair('both')],
-['','같은 날, 호주 시드니는 무슨 계절일까요?','시드니는 적도 아래쪽인 남반구에 있어요. 태양까지의 거리는 서울과 거의 같지만 남극 쪽은 태양을 향해 기울어 있어요.',earth(true)],
-['','시드니의 1월은 여름이에요','서울과 반대로 시드니에서는 7월보다 한낮의 해가 높고 낮도 길어요. 거리만으로는 두 도시의 계절이 왜 반대인지 설명할 수 없어요.'+source,earth(true)],
-['','서울의 1월엔 햇빛이 약하고 낮도 짧아요','태양과 가까워지면 지구에 오는 햇빛은 조금 강해져요. 하지만 서울에서는 자전축의 기울기 때문에 빛이 넓게 퍼지고 낮도 짧아지는 효과가 더 커요. 하루 동안 땅 한 칸이 받는 에너지가 줄어 겨울이 추운 거예요.',pair('both')],
-beat('takeaway','서울의 1월은 해가 낮고 낮이 짧아서 추워요.','계절을 설명할 땐 그곳에 햇빛이 얼마나 곧게, 얼마나 오래 비치는지 살펴보세요.'),
+beat('title','태양과 가장 가까운 1월 초, 서울은 왜 추울까요?','서울 운동장에 내리쬐는 햇빛을 따라가 봐요.'),
+slide('1월 초, 북극은 태양 반대쪽으로 기울어 있어요','지구는 북극과 남극을 잇는 선인 자전축을 중심으로 돌아요. 서울은 적도 위쪽인 북반구에 있어요. 그림 속 크기와 거리는 실제 비율과 달라요.',globe(1)),
+slide('서울에서는 한낮에도 해가 낮게 떠요','서울에 그은 하늘색 선은 운동장 바닥이에요. 왼쪽에서 오는 햇빛이 바닥과 작은 각도를 이루죠. 그럼 운동장에 닿는 빛은 어떻게 달라질까요?',globe(2)),
+slide('반년 전 7월로 돌아가 볼게요','지구가 태양 반대편으로 이동해도 자전축은 거의 같은 방향을 가리켜요. 7월에는 북극 쪽이 태양을 향해서 서울 운동장에 햇빛이 가파르게 내려와요.',pair(0)),
+slide('1월에는 같은 빛이 더 넓게 퍼져요','빛의 양을 같게 놓고 각도만 바꿔 봤어요. 비스듬히 비추면 빛을 더 넓은 땅이 나눠 받으니 운동장 1㎡에 닿는 에너지가 줄어요.',pair(1)),
+slide('햇빛을 받을 시간도 짧아져요','아래 두 줄은 각각 하루예요. 1월에는 서울이 지구와 함께 돌면서 햇빛이 드는 쪽에 머무는 시간이 짧아져요. 약한 햇빛을 짧게 받는 셈이죠.',pair(2)),
+slide('같은 날, 시드니는 무슨 계절일까요?','다시 1월 초예요. 남반구에 있는 시드니도 태양까지의 거리는 서울과 사실상 같아요. 두 도시에서 햇빛과 땅이 이루는 각도를 비교해 보세요.',globe(3)),
+slide('시드니는 한여름이에요','남극 쪽이 태양을 향해서 시드니에는 햇빛이 땅에 거의 수직으로 닿고 낮도 길어요. 거리만으로는 두 도시의 계절이 정반대인 이유를 설명할 수 없어요.',globe(4)),
+slide('다시 서울 운동장을 볼까요?','1월 초에는 지구가 태양에 가까워져서 햇빛 자체는 조금 더 강해져요. 그런데 서울에선 햇빛이 비스듬히 퍼지고 낮도 짧아지죠.',globe(5)),
+slide('서울은 하루에 받는 태양 에너지가 줄어 추워져요','서울에서는 햇빛의 각도와 낮 길이가 주는 영향이 거리의 영향보다 커요. 그래서 겨울에는 땅과 공기가 덜 데워져요. 하루하루의 기온은 바람과 구름에 따라서도 달라져요.',globe(6)),
+beat('takeaway','1월의 서울은 태양과 가까워도 지구의 자전축이 기울어 햇빛을 약하게, 짧게 받아요.'),
 beat('thanks','감사합니다')
 ])
 </script></html>

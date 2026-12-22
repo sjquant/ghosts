@@ -8,11 +8,11 @@ Create a presentation in the user's language. Each advance reveals one meaningfu
 
 ## Find the lesson
 
-Start from what the audience already knows and one outcome they should be able to predict or explain. Use the supplied material and verify key claims, numbers, and edge cases against primary sources. Distinguish illustrative values from measurements. Attach compact source links to the relevant slides. Keep the conclusion as the last slide.
+Start from what the audience already knows and one outcome they should be able to predict or explain. Use the supplied material and verify key claims, numbers, and edge cases against primary sources. Distinguish illustrative values from measurements. Attach compact source links to the relevant slides.
 
 ### When given a PR, diff, or repository
 
-Default to a **conceptual primer** even when the user simply says "explain this PR." Assume a capable reader who has never opened the change. Give a change walkthrough only when explicitly requested.
+Use the request and earlier questions to choose the scope. For a short request about the whole PR, start with the task that was difficult before. Assume the system is ready and follow one ordinary use through to the visible result. Then explain what merging alone changes, what needs one-time setup and what repeats, where relevant. If the reader names a narrower question, start there. Give a change walkthrough only when explicitly requested.
 
 Read the diff, surrounding behavior, and regression tests. Work backward from the decisions a reviewer must judge. What did the system assume? What can break that assumption? Which guarantee matters, who enforces it, and where does it end? Choose the smallest set of prerequisites that explains those decisions. Introduce the relevant actors, resources, constraints, and timing before asking the learner to reason about them.
 
@@ -29,7 +29,7 @@ Assume the reader is new to the mechanism. Decide what they must understand befo
 - **Prediction and reveal.** Ask a question the reader can answer from evidence already on screen. Stop there. Keep the answer out of the title, drawing and caption until the next advance. Show the unexpected outcome, then explain exactly which assumption failed. Let the need for a remedy emerge before introducing it.
 - **Concrete to abstract.** Rewind to the same snapshot and change one rule. Replay through the point of divergence. Explain why the new outcome follows and what the remedy cannot guarantee. Give the technique its conventional name and a plain-language definition once the reader has seen it work.
 - **Transfer.** Present a fresh situation that looks different but depends on the same principle. Pause for a prediction, then connect the two cases explicitly.
-- **Synthesis and closure.** After any transfer exercise, return to the opening scene. Replay it with the mechanisms working together. Answer the original question explicitly, distinguish what each mechanism guarantees, and name a remaining limit. Finish on a reusable decision rule, never a side case, calculation, new term or list of links.
+- **Synthesis and closure.** After the exercise, bring back the opening picture and question. Across successive advances, reconstruct the decisive moment, then show how it leads to the result. Keep the evidence visible as you connect cause and effect. On the final diagram, answer the opening question in the headline and use the caption to explain when the rule applies and where it stops.
 
 For example, start with one request reading current access rights. Show why repeated reads cost something before introducing a cache. Establish what a cache hit and miss mean. Then overlap two misses. Once sharing is clear, ask whether a request after revocation can safely join the earlier read. Keep the same user's state consistent across scenes. Label every rewind or new scenario.
 
@@ -57,11 +57,11 @@ Use these as design references. Apply the relevant techniques silently, without 
 
 ## Pace the story with typography
 
-Open with a text-only title and short subtitle. Use text-only slides at genuine turning points in a full lesson. Let the reader pause before the next mechanism, name an idea after seeing it work, or shift from one constraint to another. After the visual synthesis, leave a single memorable answer to the opening question. Avoid a quota or a sequence of slogans. A pause should earn its place by changing what the reader thinks about next.
+Open with a text-only title and short subtitle. Use text-only slides at genuine turning points in a full lesson. Let the reader pause before the next mechanism, name an idea after seeing it work, or shift from one constraint to another. Avoid a quota or a sequence of slogans. A pause should earn its place by changing what the reader thinks about next.
 
-Use `beat(kind, headline, line)` as a standalone entry in the slides array. Choose `title` for the opener, `question` for a prediction, `concept` for a term with a one-sentence definition, `transition` for a resolved point followed by a new question, `reveal` for a surprising consequence, and `takeaway` for the closing rule. The last argument is optional. Use plain text for headlines. Keep the copy short enough for large type on a phone. Never put a prediction and its answer on the same slide. Keep the diagram visible if it contains evidence the reader needs to answer.
+Use `beat(kind, headline, line)` as a standalone entry in the slides array. Choose `title` for the opener, `question` for a prediction, `concept` for a term with a one-sentence definition, `transition` for a resolved point followed by a new question, and `reveal` for a surprising consequence. The last argument is optional. Use plain text for headlines. Keep the copy short enough for large type on a phone. Never put a prediction and its answer on the same slide. Keep the diagram visible if it contains evidence the reader needs to answer.
 
-After the takeaway, add a separate closing slide with only a centered thank-you in the audience’s language, e.g. `beat('thanks','감사합니다')`. This final advance signals the end. Keep the conclusion on the preceding slide. Skip the sign-off if the user requests it.
+After the illustrated recap, give the answer to the opening question in one memorable sentence on its own slide using `beat('takeaway', sentence)`. Finish with a separate centered thank-you in the audience’s language, e.g. `beat('thanks','감사합니다')`. Skip the sign-off if the user asks.
 
 ## Direct each illustrated slide
 
