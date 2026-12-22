@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>왕복 평균 속력</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:#f7f9ff;font-family:system-ui,sans-serif;word-break:keep-all}
+main{width:min(100%,166svh);margin:auto;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3.6svh;padding:8svh min(7vw,12svh) 5svh}
+footer{display:flex;align-items:center;gap:1em;color:#9baabd;font-size:14px}
+.tap{display:none}
+@media(pointer:coarse){.keys{display:none}.tap{display:inline;font-size:11px}}
+@media print{footer span{display:none}}
+
+h1{font-size:clamp(26px,min(3.8vw,5.7svh),72px);letter-spacing:-.045em;line-height:1.26;text-wrap:balance;margin:0}
+figure{min-height:0;margin:0}
+svg{width:100%;height:100%;display:block;font-weight:650}
+p{font-size:clamp(17px,min(2vw,2.95svh),32px);color:#dae2ee;margin:0;line-height:1.68;text-wrap:pretty;letter-spacing:-.012em}
+a,b{color:#62c5ff}
+progress{flex:1;min-width:0;height:3px;accent-color:#62c5ff}
+.trace{stroke-dasharray:1;animation:trace .48s ease-out}
+.arrive{animation:appear .25s .42s both}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){main{padding:6svh 6vw 4svh;gap:3svh}footer{gap:6px;font-size:13px}h1{font-size:7vw}p{font-size:clamp(16px,4.4vw,21px)}}
+small{display:block;margin-top:.6em;font-size:.78em}
+@media(max-height:500px){main{padding:4svh 5vw;gap:2svh}h1{font-size:22px}p{font-size:14px;line-height:1.4}footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{*{animation:none!important}main{break-after:page}}
+
+main[data-beat]{grid-template-rows:1fr auto auto 1fr auto;gap:0}
+main[data-beat] footer{grid-row:5}
+main[data-beat] h1{grid-row:2;font-size:clamp(28px,min(6.2vw,9svh),106px);max-width:19em;line-height:1.22;overflow-wrap:anywhere}
+main[data-beat] p{grid-row:3;margin-top:3svh;font-size:clamp(18px,min(2.8vw,4svh),44px);max-width:34em;text-wrap:balance;line-height:1.4}
+main[data-beat=concept] h1,main[data-beat=title] p{color:#62c5ff}
+main:is([data-beat=question],[data-beat=takeaway]){text-align:center}
+main:is([data-beat=question],[data-beat=takeaway]) :is(h1,p){justify-self:center}
+main:is([data-beat=transition],[data-beat=reveal]) h1{color:#adb9ca;font-size:clamp(20px,min(3vw,5svh),52px)}
+main:is([data-beat=transition],[data-beat=reveal]) p{font-size:clamp(29px,min(5vw,8svh),88px);font-weight:700;line-height:1.24;color:#fff;letter-spacing:-.04em}
+@media(max-width:600px) and (orientation:portrait){main[data-beat] h1{font-size:9vw}main[data-beat] p{font-size:5.5vw}}
+
+main[data-beat="thanks"]{padding-block:0;grid-template-rows:1fr;place-items:center;text-align:center}
+main[data-beat="thanks"] h1{grid-row:1}
+main[data-beat="thanks"] footer{display:none}
+footer span{font-size:min(3vw,14px)} footer>span{max-width:70%} </style><main><h1></h1><figure></figure><p aria-live="polite"></p><footer><output></output><progress></progress><span><span class="keys">스페이스로 다음 · 시프트와 함께 누르면 이전</span><span class="tap">왼쪽 가장자리는 이전 · 나머지는 다음</span></span></footer></main><script>
+function beat(kind,headline,line=''){
+ return ['',headline,line,null,kind]
+}
+function present(slides){
+ const $=s=>document.querySelector(s)
+ let index=0
+ function show(i){
+  index=Math.min(slides.length-1,Math.max(0,i))
+  const [,title,caption,draw,kind]=slides[index]
+  const stage=$('main')
+  if(kind)stage.dataset.beat=kind
+  else delete stage.dataset.beat
+  $('figure').hidden=!!kind
+  $('p').hidden=!caption
+  $('h1').textContent=title
+  if(kind){
+   $('figure').replaceChildren()
+  }else{
+   const [view,body]=draw(innerWidth<innerHeight)
+   $('figure').innerHTML='<svg role="img" viewBox="'+view+'">'+body+'</svg>'
+   $('svg').setAttribute('aria-label',title)
+  }
+  $('p').innerHTML=caption
+  $('output').textContent=(index+1)+' / '+slides.length
+  $('footer span').hidden=index!==0
+  $('progress').value=(index+1)/slides.length
+ }
+ function move(i){
+  if(i>=0 && i<slides.length && i!==index)show(i)
+ }
+ $('main').addEventListener('click',e=>{
+  if(e.target.closest('footer,a,button,select,input,textarea,[contenteditable]') || !getSelection().isCollapsed)return
+  move(index+(e.clientX<innerWidth*.25?-1:1))
+ })
+ addEventListener('keydown',e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('button,select,input,textarea,[contenteditable]'))return
+  const target={' ':index+(e.shiftKey?-1:1),PageDown:index+1,PageUp:index-1,ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:slides.length-1}[e.key]
+  if(target!==undefined){e.preventDefault();if(!e.repeat)move(target)}
+ })
+ addEventListener('resize',()=>show(index))
+ show(0)
+}
+const slow='#64ccff',fast='#ffbc71'
+const txt=(x,y,t,c='white',s=26)=>`<text text-anchor="middle" x="${x}" y="${y}" fill="${c}" font-size="${s}">${t}</text>`
+function ride(hours,result='',fresh=false,moving=false){return phone=>{
+ const w=phone?440:850,d=(w-100)/4,v=fresh?4:30,u=v*2,end=fresh?'도서관':'바닷가'
+ let a=txt(50,36,'집')+txt(w-50,36,end)+txt(w/2,36,'편도 '+u+' km','#bdc9da',22)
+ a+=`<path d="M50 91H${w-50}" stroke="#364052" stroke-width="28"/><path d="M50 91H${w-50}" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>`
+ for(let i=0;i<3;i++)a+=`<circle cx="${50+i*2*d}" cy="91" r="8" fill="white"/>`
+ for(let i=0;i<hours;i++){
+ const back=i===2,c=back?fast:slow,x=50+(back?4:i*2)*d,y=back?134:66
+ a+=`<path d="M${x} ${y}h${back?-4*d:2*d}" stroke="${c}" stroke-width="8" pathLength="1" class="${moving&&i===hours-1?'trace':''}"/>`
+ }
+ const y=phone?235:216
+ a+=txt(w/2,y-40,'한 칸에 1시간씩 달린 거리','#bdc9da',22)
+ for(let i=0;i<3;i++){
+ const x=w/2+(i-1)*(w-20)/3
+ a+=`<g class="${moving&&i===hours-1?'arrive':''}"><rect x="${x-(w-20)/6+3}" y="${y}" width="${(w-20)/3-6}" height="74" rx="8" fill="${i<hours?(i===2?fast:slow):'#242c39'}"/>`
+ if(i<hours)a+=txt(x,y+46,(i===2?u:v)+' km','#091422',phone?24:30)
+ a+='</g>'
+ }
+ return ['0 0 '+w+' '+(y+175),a+txt(w/2,y+150,result,'white',phone?26:36)]
+}}
+present([
+ beat('title','왕복 평균은 왜 시속 45 km가 아닐까요?','갈 때는 시속 30 km, 같은 길로 돌아올 때는 시속 60 km로 달려요.'),
+ ['','한 시간 동안 얼마나 갈까요?','집에서 바닷가까지 60 km라고 해 볼게요. 시속 30 km로 한 시간을 달리면 30 km, 딱 절반을 가요.',ride(1,'30 km ÷ 60 km = ½',false,true)],
+ ['','한 시간을 더 달려야 도착해요','남은 30 km도 같은 속력으로 달렸어요. 갈 때만 벌써 두 시간이 걸렸네요.',ride(2,'30 km + 30 km = 60 km',false,true)],
+ ['','돌아올 때는 한 시간이면 돼요','이번엔 시속 60 km로 쉬지 않고 돌아와요. 같은 60 km를 가는 데 걸린 시간이 절반으로 줄었어요.',ride(3,'갈 때 2시간 · 올 때 1시간',false,true)],
+ ['','한 시간에 평균 몇 km를 갔을까요?','세 칸의 거리를 모두 더하면 120 km예요. 이 거리를 세 시간에 똑같이 나눠 달린다고 생각해 보세요.',ride(3,'120 km ÷ 3시간 = ?')],
+ ['','평균 속력은 시속 40 km예요','한 시간씩 끊어 보면 30, 30, 60이죠. 느리게 달린 시간이 두 배라서 평균도 30에 더 가까워요.',ride(3,'120 km ÷ 3시간 = 40 km/h')],
+ beat('transition','그럼 30과 60을 더해 2로 나누면 언제 맞을까요?','두 속력으로 한 시간씩 달려 볼게요.'),
+ ['','한 시간씩 달리면 시속 45 km예요','첫 한 시간에 30 km, 다음 한 시간에 60 km를 갔어요. 이렇게 두 속력으로 달린 시간이 같을 때는 두 수의 중간값이 평균 속력이 돼요.',phone=>{let w=phone?440:800;return ['0 0 '+w+' 290',[30,60].map((v,i)=>txt(w/2,44+i*108,(i?'다음':'첫')+' 1시간 · '+v+' km')+`<path d="M20 ${80+i*108}h${(w-40)*v/60}" stroke="${i?fast:slow}" stroke-width="26" pathLength="1" class="trace"/>`).join('')+txt(w/2,270,'90 km ÷ 2시간 = 45 km/h')]}],
+ ['','도서관까지 걷고 자전거로 돌아오면요?','8 km를 시속 4 km로 걷고 같은 길을 시속 8 km로 돌아왔어요. 왕복 평균은 시속 6 km보다 클까요, 작을까요?',ride(3,'16 km ÷ 3시간 = ?',true)],
+ ['','걷는 시간이 더 길어서 6보다 작아요','걸어서 두 시간, 자전거로 한 시간이 걸렸어요. 앞에서처럼 느린 쪽이 세 시간 중 두 시간을 차지해요.',ride(3,'16 km ÷ 3시간 ≈ 5.33 km/h',true)],
+ ['','바닷가에 갈 때도 30이 두 번 들어가요','30과 60만 더해 2로 나누면 시속 30 km로 달린 한 시간을 빠뜨려요. 세 시간을 모두 세면 왕복 평균은 시속 40 km예요.',ride(3,'(30 + 30 + 60) ÷ 3 = 40')],
+ beat('takeaway','평균 속력은 전체 거리를 전체 시간으로 나눠요.','같은 거리를 왕복하면 느린 쪽에서 더 오래 달려요. 그래서 평균은 느린 쪽에 더 가까워요.'),
+ beat('thanks','감사합니다')
+])
+</script></html>
