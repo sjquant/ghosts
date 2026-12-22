@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One ticket, two drivers</title><link rel="stylesheet" href="../assets/deck.css">
+<main>
+<h1></h1><figure></figure><p aria-live="polite"></p>
+<footer><output></output><progress></progress><span><span class="keys">Space to advance · Shift + Space to go back</span><span class="tap">Tap left edge to go back · Tap elsewhere to advance</span></span></footer></main>
+<script src="../assets/deck.js"></script><script>
+const blue='#62c5ff',red='#ff816e',gray='#8191a7'
+const label=(x,y,t,c='white',size=24)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-size="'+size+'">'+t+'</text>'
+const ticket=(x,y)=>'<g transform="translate('+x+' '+y+')"><path d="M-64 -38H64V-10a10 10 0 0 0 0 20V38H-64V10a10 10 0 0 0 0-20Z" fill="'+blue+'"/>'+label(0,9,'#42','#081421',30)+'</g>'
+const scene=k=>phone=>{
+ const w=phone?440:920,x=w/2,y=phone?425:262
+ let art=ticket(x,64)
+ for(let j=0;j<2;j++){
+  let a=j?w-110:110,blocked=k===3&&j,active=k>0&&(!j||k>=2),c=blocked?red:active?blue:gray
+  const job=actor('ticket',x,64,128,76),driver=actor('driver'+j,a,y,102,50)
+  art+=connect(job,driver,blocked?'Rejected':active?'Assigned':'Offer',{color:c,offset:j?24:-24,animate:active&&j===+(k>1)})
+  art+='<g transform="translate('+a+' '+y+')" fill="'+c+'"><path d="M-51 -25H15V15H-51ZM19 -14H36L51 2V15H19Z"/><circle cx="-30" cy="20" r="9"/><circle cx="32" cy="20" r="9"/></g>'
+  art+=label(a,y+65,j?'Driver B':'Driver A')+'<g class="'+(active&&j===+(k>1)?'arrive':'')+'">'+label(a,y+98,blocked?'Already taken':active?'Assigned':'Waiting',c,21)+'</g>'
+ }
+ return ['0 0 '+w+' '+(y+120),art]
+}
+present([
+ beat('title','One ticket, two drivers','What makes an assignment final?'),
+ ['Dispatch','Who gets ticket 42?','Two drivers see the same open job. Each phone has a copy of the offer.',scene(0)],
+ ['Dispatch','A accepts first','The dispatcher assigns A. B still sees the old offer.',scene(1)],
+ beat('question','What happens if B taps Accept now?'),
+ ['Dispatch','B accepts the same offer','If every tap creates an assignment, two drivers set off for one pickup.',scene(2)],
+ ['Replay','Only an open job can be claimed','Replay B’s tap. The dispatcher now checks and claims the job in one operation. A keeps the assignment.',scene(3)],
+ beat('takeaway','Check availability when you assign the job.'),
+ beat('thanks','Thank you')
+])
+</script></html>

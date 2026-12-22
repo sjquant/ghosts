@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:#f7f9ff;font-family:system-ui,sans-serif;word-break:keep-all}
+main{width:min(100%,166svh);margin:auto;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3.6svh;padding:8svh min(7vw,12svh) 5svh}
+footer{display:flex;align-items:center;gap:1em;color:#9baabd;font-size:14px}
+.tap{display:none}
+@media(pointer:coarse){.keys{display:none}.tap{display:inline;font-size:11px}}
+@media print{footer span{display:none}}
+
+h1{font-size:clamp(26px,min(3.8vw,5.7svh),72px);letter-spacing:-.045em;line-height:1.26;text-wrap:balance;margin:0}
+figure{min-height:0;margin:0}
+svg{width:100%;height:100%;display:block;font-weight:650}
+p{font-size:clamp(17px,min(2vw,2.95svh),32px);color:#dae2ee;margin:0;line-height:1.68;text-wrap:pretty;letter-spacing:-.012em}
+a,b{color:#62c5ff}
+progress{flex:1;min-width:0;height:3px;accent-color:#62c5ff}
+.trace{stroke-dasharray:1;animation:trace .48s ease-out}
+.arrive{animation:appear .25s .42s both}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){main{padding:6svh 6vw 4svh;gap:3svh}footer{gap:6px;font-size:13px}h1{font-size:7vw}p{font-size:clamp(16px,4.4vw,21px)}}
+small{display:block;margin-top:.6em;font-size:.78em}
+@media(max-height:500px){main{padding:4svh 5vw;gap:2svh}h1{font-size:22px}p{font-size:14px;line-height:1.4}footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{*{animation:none!important}main{break-after:page}}
+
+main[data-beat]{grid-template-rows:1fr auto auto 1fr auto;gap:0}
+main[data-beat] footer{grid-row:5}
+main[data-beat] h1{grid-row:2;font-size:clamp(28px,min(6.2vw,9svh),106px);max-width:19em;line-height:1.22;overflow-wrap:anywhere}
+main[data-beat] p{grid-row:3;margin-top:3svh;font-size:clamp(18px,min(2.8vw,4svh),44px);max-width:34em;text-wrap:balance;line-height:1.4}
+main[data-beat=concept] h1,main[data-beat=title] p{color:#62c5ff}
+main:is([data-beat=question],[data-beat=takeaway]){text-align:center}
+main:is([data-beat=question],[data-beat=takeaway]) :is(h1,p){justify-self:center}
+main:is([data-beat=transition],[data-beat=reveal]) h1{color:#adb9ca;font-size:clamp(20px,min(3vw,5svh),52px)}
+main:is([data-beat=transition],[data-beat=reveal]) p{font-size:clamp(29px,min(5vw,8svh),88px);font-weight:700;line-height:1.24;color:#fff;letter-spacing:-.04em}
+@media(max-width:600px) and (orientation:portrait){main[data-beat] h1{font-size:9vw}main[data-beat] p{font-size:5.5vw}}
+
+main[data-beat="thanks"]{padding-block:0;grid-template-rows:1fr;place-items:center;text-align:center}
+main[data-beat="thanks"] h1{grid-row:1}
+main[data-beat="thanks"] footer{display:none}
