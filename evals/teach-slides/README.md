@@ -1,10 +1,13 @@
 # Comparing teach-slides revisions
 
-These are frozen outputs, including imperfections. Keep them out of the generation context and the npm package. Open the HTML locally and advance with Space. The skill and these snapshots first landed together. To locate the baseline revision, run `git log --diff-filter=A -- evals/teach-slides/cache.html`.
+Each prompt below links to the first HTML a subagent generated for it. When a change can affect the output of `teach-slides`, regenerate all three files in the same PR. GitHub’s **Files changed** shows the previous and current outputs at the same paths. Git history preserves earlier runs.
 
-## Reproduce the run
+## Regenerate the examples
 
-Use a fresh context per case with `gpt-6.3-astra`, low reasoning effort. Load only the candidate's `writing/skills/teach-slides/SKILL.md` and its linked assets. Request the following prompts verbatim. Write each result to a separate directory. The original runs delegated browser inspection to the evaluator after generation. Save the first output before making corrections. No seed was fixed. This baseline covers HTML only.
+1. Start a fresh subagent per prompt with no inherited conversation. Use `gpt-6.3-astra` at low reasoning effort. No seed is fixed.
+2. Give it only the candidate’s `writing/skills/teach-slides/SKILL.md`, linked assets and the quoted prompt verbatim. Specify a temporary output path and delegate browser review to the evaluator. Keep previous outputs, review notes and expected answers out of the generation context.
+3. Copy each first standalone HTML unchanged over its linked file below. Keep comparison viewers and extra runs outside the repository. If an output exposes a problem, fix the skill and rerun the affected cases. Do not hand-edit or select a preferred sample.
+4. Check `git diff --stat -- evals/teach-slides` and commit the updated files with the skill. In the PR, link each prompt to its file diff and note what changed, including regressions. Report any changes to the generation settings.
 
 ### [Cache invalidation](cache.html)
 
@@ -26,7 +29,7 @@ Expect 120 km in 3 hours for two 60 km legs, hence 40 km/h. The equal-time count
 
 ## Review a proposed change
 
-Keep the model, effort, prompts and viewports fixed. Compare each pair in shuffled order before revealing which is newer. Score each dimension 0 (wrong or absent), 1 (inferable with effort), or 2 (explicit and correct). Record the slide number and the evidence behind each difference. Treat a wrong result or reversed arrow as a blocker regardless of total score.
+Open the base and head HTML locally and advance with Space. Compare the same teaching moments across versions, even when slide numbers differ. For a blind review, shuffle each pair before revealing the revisions. Score each dimension 0 (wrong or absent), 1 (inferable with effort), or 2 (explicit and correct). Treat a wrong result or reversed arrow as a blocker regardless of total score.
 
 - **Mechanism** — Can a reader predict the next state from visible evidence?
 - **Visual semantics** — Do endpoints, labels, directions, proportions and persistent state match the narration?
@@ -34,7 +37,7 @@ Keep the model, effort, prompts and viewports fixed. Compare each pair in shuffl
 - **Presentation** — Does motion explain causality? Can the diagram be read at 1280×800 and 390×844, including with reduced motion?
 - **Delivery** — Test offline loading, Space and Shift+Space, jumps, taps, final sign-off and console errors.
 
-Record the two revisions, case, run number, scores, failures and preference. Repeat close calls before changing a rule. Preserve these snapshots and add new ones only for deliberate baseline updates.
+Check that the illustrated recap leads to a one-sentence conclusion, then a separate thank-you. Record slide numbers and evidence for each difference. A single run can vary even when the skill is unchanged. Repeat close calls before changing a rule.
 
 ## Rules worth challenging
 

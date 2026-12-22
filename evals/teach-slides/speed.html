@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>왕복 평균 속력</title><style>
-*{box-sizing:border-box}
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>왕복 평균 속력</title><style>*{box-sizing:border-box}
 body{margin:0;background:#090b10;color:#f7f9ff;font-family:system-ui,sans-serif;word-break:keep-all}
 main{width:min(100%,166svh);margin:auto;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3.6svh;padding:8svh min(7vw,12svh) 5svh}
 footer{display:flex;align-items:center;gap:1em;color:#9baabd;font-size:14px}
@@ -37,7 +37,33 @@ main:is([data-beat=transition],[data-beat=reveal]) p{font-size:clamp(29px,min(5v
 main[data-beat="thanks"]{padding-block:0;grid-template-rows:1fr;place-items:center;text-align:center}
 main[data-beat="thanks"] h1{grid-row:1}
 main[data-beat="thanks"] footer{display:none}
-footer span{font-size:min(3vw,14px)} footer>span{max-width:70%} </style><main><h1></h1><figure></figure><p aria-live="polite"></p><footer><output></output><progress></progress><span><span class="keys">스페이스로 다음 · 시프트와 함께 누르면 이전</span><span class="tap">왼쪽 가장자리는 이전 · 나머지는 다음</span></span></footer></main><script>
+</style>
+<main>
+<h1></h1><figure></figure><p aria-live="polite"></p>
+<footer><output></output><progress></progress><span><span class="keys">다음은 스페이스 · 이전은 시프트 + 스페이스</span><span class="tap">왼쪽 가장자리는 이전 · 나머지는 다음</span></span></footer></main>
+<script>// Use the same center and dimensions for drawing and routing. Trusted SVG markup only.
+function actor(id,x,y,w,h){
+ if(!id||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)throw Error('Invalid actor: '+id)
+ return {id,x,y,w,h}
+}
+function connect(a,b,label,{axis='y',color='#62c5ff',offset=0,animate=true,size=19}={}){
+ if(!a||!b||a.id===b.id||!label.trim()||!['x','y'].includes(axis))throw Error('Name both endpoints and the message')
+ const vertical=axis==='y',len=vertical?'h':'w',cross=vertical?'w':'h',other=vertical?'x':'y'
+ const dir=Math.sign(b[axis]-a[axis])
+ const start=a[axis]+dir*a[len]/2,end=b[axis]-dir*b[len]/2
+ if((end-start)*dir<20||Math.abs(offset)>=Math.min(a[cross],b[cross])/2)throw Error('No clear port: '+a.id+' → '+b.id)
+ const u=a[other]+offset,v=b[other]+offset,mid=(start+end)/2
+ const point=(p,q)=>vertical?[q,p]:[p,q]
+ const [x,y]=point(end,v),[tx,ty]=point(mid,(u+v)/2)
+ const d='M'+point(start,u)+' C'+point(mid,u)+' '+point(mid,v)+' '+point(end-dir*5,v)
+ const angle=vertical?dir*90:dir>0?0:180
+ return '<g data-from="'+a.id+'" data-to="'+b.id+'" fill="'+color+'">'+
+ '<path d="'+d+'" stroke="'+color+'" stroke-width="3" fill="none" pathLength="1" class="'+(animate?'trace':'')+'"/>'+
+ '<path transform="translate('+x+' '+y+') rotate('+angle+')" d="M0 0L-12 -6V6Z"/>'+
+ '<text x="'+tx+'" y="'+ty+'" dy=".33em" font-size="'+size+'" text-anchor="middle" stroke="#090b10" stroke-width="8" paint-order="stroke">'+label+'</text></g>'
+}
+// Pass trusted author-written markup. A draw function returns [viewBox, SVG contents].
+// A text-only beat takes one advance, just like a diagram.
 function beat(kind,headline,line=''){
  return ['',headline,line,null,kind]
 }
@@ -80,40 +106,44 @@ function present(slides){
  addEventListener('resize',()=>show(index))
  show(0)
 }
-const slow='#64ccff',fast='#ffbc71'
-const txt=(x,y,t,c='white',s=26)=>`<text text-anchor="middle" x="${x}" y="${y}" fill="${c}" font-size="${s}">${t}</text>`
-function ride(hours,result='',fresh=false,moving=false){return phone=>{
- const w=phone?440:850,d=(w-100)/4,v=fresh?4:30,u=v*2,end=fresh?'도서관':'바닷가'
- let a=txt(50,36,'집')+txt(w-50,36,end)+txt(w/2,36,'편도 '+u+' km','#bdc9da',22)
- a+=`<path d="M50 91H${w-50}" stroke="#364052" stroke-width="28"/><path d="M50 91H${w-50}" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>`
- for(let i=0;i<3;i++)a+=`<circle cx="${50+i*2*d}" cy="91" r="8" fill="white"/>`
- for(let i=0;i<hours;i++){
- const back=i===2,c=back?fast:slow,x=50+(back?4:i*2)*d,y=back?134:66
- a+=`<path d="M${x} ${y}h${back?-4*d:2*d}" stroke="${c}" stroke-width="8" pathLength="1" class="${moving&&i===hours-1?'trace':''}"/>`
+</script><script>
+
+const blue='#62c5ff',gold='#ffc264'
+const scene=k=>phone=>{
+ const w=phone?420:900,m=w/2,l=phone?54:100,r=w-l,d=(r-l)/2
+ const t=(x,y,a,c='white',z=24)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${z}">${a}</text>`
+ const line=(a,b,y,c,go)=>`<path d="M${a} ${y}H${b}" stroke="${c}" stroke-width="10" pathLength="1" class="${go?'trace':''}"/>`
+ const same=k===5||k===6,step=k===7?3:k===8?4:k
+ let art=''
+ for(let j=0;j<2;j++){
+ const y=85+158*j,c=j?gold:blue,n=j||same?1:2,a=j?r:l,b=j?l:l+n*d,active=step===j+1
+ art+=t(m,y-43,(same?(j?'후반':'전반'):(j?'오는 길':'가는 길'))+' · 시속 '+(j?60:30)+'km',c)
+ art+=line(l,r,y,'#283343',false)+line(a,b,y,c,active)
+ for(let i=0;i<=n;i++)art+=`<circle cx="${a+(b-a)*i/n}" cy="${y}" r="10" fill="#090b10" stroke="${c}" stroke-width="5"/>`
+ if(!same)art+=t(l-29,y+8,'집')+t(r+29,y+8,'바다')
+ art+=t((a+b)/2,y-14,n*30+'km','white',21)
+ if(step>j||same){
+ art+='<g class="'+(active?'arrive':'')+'">'
+ for(let i=0;i<n;i++)art+=t(a+(b-a)*(i+.5)/n,y+44,'1시간',c)
+ art+='</g>'
  }
- const y=phone?235:216
- a+=txt(w/2,y-40,'한 칸에 1시간씩 달린 거리','#bdc9da',22)
- for(let i=0;i<3;i++){
- const x=w/2+(i-1)*(w-20)/3
- a+=`<g class="${moving&&i===hours-1?'arrive':''}"><rect x="${x-(w-20)/6+3}" y="${y}" width="${(w-20)/3-6}" height="74" rx="8" fill="${i<hours?(i===2?fast:slow):'#242c39'}"/>`
- if(i<hours)a+=txt(x,y+46,(i===2?u:v)+' km','#091422',phone?24:30)
- a+='</g>'
  }
- return ['0 0 '+w+' '+(y+175),a+txt(w/2,y+150,result,'white',phone?26:36)]
-}}
+ if(step>=3)art+='<g class="'+(k===7?'':'arrive')+'">'+t(m,365,(same?'90km ÷ 2시간': '120km ÷ 3시간')+(step===4?' = 시속 40km':step===6?' = 시속 45km':' = ?'),'white',phone?25:34)+'</g>'
+ return ['0 0 '+w+' 390',art]
+}
+const frame=(i,title,caption)=>['',title,caption,scene(i)]
 present([
- beat('title','왕복 평균은 왜 시속 45 km가 아닐까요?','갈 때는 시속 30 km, 같은 길로 돌아올 때는 시속 60 km로 달려요.'),
- ['','한 시간 동안 얼마나 갈까요?','집에서 바닷가까지 60 km라고 해 볼게요. 시속 30 km로 한 시간을 달리면 30 km, 딱 절반을 가요.',ride(1,'30 km ÷ 60 km = ½',false,true)],
- ['','한 시간을 더 달려야 도착해요','남은 30 km도 같은 속력으로 달렸어요. 갈 때만 벌써 두 시간이 걸렸네요.',ride(2,'30 km + 30 km = 60 km',false,true)],
- ['','돌아올 때는 한 시간이면 돼요','이번엔 시속 60 km로 쉬지 않고 돌아와요. 같은 60 km를 가는 데 걸린 시간이 절반으로 줄었어요.',ride(3,'갈 때 2시간 · 올 때 1시간',false,true)],
- ['','한 시간에 평균 몇 km를 갔을까요?','세 칸의 거리를 모두 더하면 120 km예요. 이 거리를 세 시간에 똑같이 나눠 달린다고 생각해 보세요.',ride(3,'120 km ÷ 3시간 = ?')],
- ['','평균 속력은 시속 40 km예요','한 시간씩 끊어 보면 30, 30, 60이죠. 느리게 달린 시간이 두 배라서 평균도 30에 더 가까워요.',ride(3,'120 km ÷ 3시간 = 40 km/h')],
- beat('transition','그럼 30과 60을 더해 2로 나누면 언제 맞을까요?','두 속력으로 한 시간씩 달려 볼게요.'),
- ['','한 시간씩 달리면 시속 45 km예요','첫 한 시간에 30 km, 다음 한 시간에 60 km를 갔어요. 이렇게 두 속력으로 달린 시간이 같을 때는 두 수의 중간값이 평균 속력이 돼요.',phone=>{let w=phone?440:800;return ['0 0 '+w+' 290',[30,60].map((v,i)=>txt(w/2,44+i*108,(i?'다음':'첫')+' 1시간 · '+v+' km')+`<path d="M20 ${80+i*108}h${(w-40)*v/60}" stroke="${i?fast:slow}" stroke-width="26" pathLength="1" class="trace"/>`).join('')+txt(w/2,270,'90 km ÷ 2시간 = 45 km/h')]}],
- ['','도서관까지 걷고 자전거로 돌아오면요?','8 km를 시속 4 km로 걷고 같은 길을 시속 8 km로 돌아왔어요. 왕복 평균은 시속 6 km보다 클까요, 작을까요?',ride(3,'16 km ÷ 3시간 = ?',true)],
- ['','걷는 시간이 더 길어서 6보다 작아요','걸어서 두 시간, 자전거로 한 시간이 걸렸어요. 앞에서처럼 느린 쪽이 세 시간 중 두 시간을 차지해요.',ride(3,'16 km ÷ 3시간 ≈ 5.33 km/h',true)],
- ['','바닷가에 갈 때도 30이 두 번 들어가요','30과 60만 더해 2로 나누면 시속 30 km로 달린 한 시간을 빠뜨려요. 세 시간을 모두 세면 왕복 평균은 시속 40 km예요.',ride(3,'(30 + 30 + 60) ÷ 3 = 40')],
- beat('takeaway','평균 속력은 전체 거리를 전체 시간으로 나눠요.','같은 거리를 왕복하면 느린 쪽에서 더 오래 달려요. 그래서 평균은 느린 쪽에 더 가까워요.'),
- beat('thanks','감사합니다')
+beat('title','왕복 평균 속력은 왜 시속 45km가 아닐까요?','같은 길을 갈 때는 시속 30km로, 올 때는 시속 60km로 달려요.'),
+frame(0,'집에서 바다까지 60km라고 해 봐요','두 속력의 한가운데가 45라서 답도 45일 것 같아요. 그런데 갈 때와 올 때 달린 시간도 같을까요?'),
+frame(1,'갈 때는 중간에서 벌써 한 시간이 지나요','시속 30km는 한 시간에 30km씩 간다는 뜻이에요. 나머지 30km까지 가면 모두 두 시간이 걸려요.'),
+frame(2,'돌아올 때는 한 시간이면 충분해요','시속 60km로는 한 시간 만에 60km를 다 달려요. 세 시간 중 두 시간을 더 느린 속력으로 달렸어요.'),
+frame(3,'한 시간에 평균 몇 km를 달렸을까요?','평균 속력은 전체 거리를 전체 시간으로 나눈 값이에요. 세 시간 동안 달린 30km, 30km, 60km를 똑같이 나눠 보세요.'),
+frame(4,'한 시간에 평균 40km를 달렸어요','30과 60을 한 번씩만 더하면 시속 30km로 달린 두 번째 시간이 빠져요. 세 시간을 모두 세면 (30 + 30 + 60) ÷ 3 = 40이에요.'),
+frame(5,'이번에는 한 시간씩 이어서 달려 봐요','자전거 경기에서 전반 한 시간은 시속 30km로, 후반 한 시간은 시속 60km로 달렸어요. 두 시간 동안의 평균 속력은 얼마일까요?'),
+frame(6,'이때는 시속 45km가 맞아요','30km와 60km를 합쳐 두 시간 동안 90km를 달렸어요. 두 속력으로 달린 시간이 같으니 한 번씩 더해서 2로 나눠도 돼요.'),
+frame(7,'다시 바닷길로 돌아가 볼게요','이번에는 거리가 60km씩 같아요. 속력이 절반이면 같은 거리를 가는 데 시간이 두 배 걸리죠.'),
+frame(8,'그래서 왕복 평균 속력은 시속 40km예요','느리게 달린 두 시간과 빠르게 달린 한 시간을 모두 계산에 넣었어요. 두 속력의 중간값인 시속 45km는 달린 시간이 같을 때 나와요.'),
+beat('takeaway','같은 거리를 왕복하면 느리게 달린 시간이 더 길어서 평균 속력도 느린 쪽에 더 가까워요.'),
+beat('thanks','감사합니다')
 ])
 </script></html>

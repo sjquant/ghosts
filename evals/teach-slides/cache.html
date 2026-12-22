@@ -1,5 +1,5 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>할인과 가격 캐시</title><style>
-*{box-sizing:border-box}
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>할인과 가격 캐시</title><style>*{box-sizing:border-box}
 body{margin:0;background:#090b10;color:#f7f9ff;font-family:system-ui,sans-serif;word-break:keep-all}
 main{width:min(100%,166svh);margin:auto;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3.6svh;padding:8svh min(7vw,12svh) 5svh}
 footer{display:flex;align-items:center;gap:1em;color:#9baabd;font-size:14px}
@@ -37,8 +37,11 @@ main:is([data-beat=transition],[data-beat=reveal]) p{font-size:clamp(29px,min(5v
 main[data-beat="thanks"]{padding-block:0;grid-template-rows:1fr;place-items:center;text-align:center}
 main[data-beat="thanks"] h1{grid-row:1}
 main[data-beat="thanks"] footer{display:none}
-@media print{footer{visibility:hidden}}</style><main><h1></h1><figure></figure><p aria-live="polite"></p><footer><output></output><progress></progress><span><span class="keys">Space 다음 · Shift + Space 이전</span><span class="tap">왼쪽 가장자리 이전 · 나머지 다음</span></span></footer></main><script>
-// Use the same center and dimensions for drawing and routing. Trusted SVG markup only.
+</style>
+<main>
+<h1></h1><figure></figure><p aria-live="polite"></p>
+<footer><output></output><progress></progress><span><span class="keys">Space 다음 · Shift + Space 이전</span><span class="tap">왼쪽 가장자리 이전 · 나머지 다음</span></span></footer></main>
+<script>// Use the same center and dimensions for drawing and routing. Trusted SVG markup only.
 function actor(id,x,y,w,h){
  if(!id||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)throw Error('Invalid actor: '+id)
  return {id,x,y,w,h}
@@ -92,65 +95,70 @@ function present(slides){
   if(i>=0 && i<slides.length && i!==index)show(i)
  }
  $('main').addEventListener('click',e=>{
-  if(e.target.closest('footer,a,a,button,select,input,textarea,[contenteditable]') || !getSelection().isCollapsed)return
+  if(e.target.closest('footer,a,button,select,input,textarea,[contenteditable]') || !getSelection().isCollapsed)return
   move(index+(e.clientX<innerWidth*.25?-1:1))
  })
  addEventListener('keydown',e=>{
-  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('a,button,select,input,textarea,[contenteditable]'))return
+  if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('button,select,input,textarea,[contenteditable]'))return
   const target={' ':index+(e.shiftKey?-1:1),PageDown:index+1,PageUp:index-1,ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:slides.length-1}[e.key]
   if(target!==undefined){e.preventDefault();if(!e.repeat)move(target)}
  })
  addEventListener('resize',()=>show(index))
  show(0)
 }
-const blue='#62c5ff',mint='#69ebbd',red='#ff997e'
-function frame(title,body,db,local,cache,effect='',msg='',names=['상품 DB','조회 요청','Redis 캐시']){
-return ['',title,body,phone=>{
-const w=phone?400:800,h=phone?500:400,g=h/2-48
-const nodes=names.map((n,i)=>actor(String(i),w/2,48+i*g,phone?368:540,76))
-const text=(x,y,t,c,s)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+s+'">'+t+'</text>'
-let art=''
-if(msg)art+=connect(nodes[effect[0]],nodes[effect[1]],msg,{offset:effect[0]==1?32:-32,color:msg.includes('거절')?red:blue,size:22})
-nodes.forEach(({x,y,w,h},i)=>{
-const c=[mint,blue,'#ffcb7d'][i]
-art+='<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-38" width="'+w+'" height="76" rx="'+[32,10,4][i]+'" fill="'+c+'" fill-opacity=".09" stroke="'+c+'"/>'+text(-w*.31,7,names[i],c,phone?18:22)+'<path d="M-'+w*.13+' -23v46" stroke="'+c+'"/><g class="'+(effect.endsWith(String(i))?'arrive':'')+'">'+text(w*.18,8,[db,local,cache][i],effect.includes('!')?red:'white',phone?21:27)+'</g></g>'
-})
-return ['0 0 '+w+' '+h,art]
+
+const blue='#62c5ff',red='#ff927d',gold='#ffda85'
+const source=(url,name)=>'<small><a href="https://redis.io/docs/latest/'+url+'/" target="_blank" rel="noopener">Redis 문서 · '+name+'</a></small>'
+const frame=(title,caption,values,route,highlight=-1,names=['상품 DB','조회 A','Redis'])=>['',title,caption,phone=>{
+ const nodes=names.map((n,i)=>actor(n,phone?190:110+386*i,phone?70+211*i:166,208,126))
+ let art=''
+ if(route){
+ const [a,b,msg]=route
+ art=connect(nodes[a],nodes[b],msg,{axis:phone?'y':'x',offset:a<b?-12:12,size:21,color:highlight===-2?red:blue})
+ }
+ nodes.forEach(({x,y,id},i)=>{
+ const [value,mark='']=values[i].split('|'),c=value==='10,000원'&&values[0]==='7,000원'?red:value==='—'?'#a2afbf':blue
+ const shape=i===0?'M-104 -43 Q-104 -63 0 -63 T104 -43 V43 Q104 63 0 63 T-104 43Z':i===1?'M-104 -63H76L104 -35V63H-104Z':'M-104 -44L0 -63L104 -44V44L0 63L-104 44Z'
+ art+='<g transform="translate('+x+' '+y+')" text-anchor="middle"><path d="'+shape+'" fill="#141e2c" stroke="'+(highlight===i?blue:'#45556b')+'" stroke-width="2"/><text y="-24" fill="#e6ecf8" font-size="21">'+id+'</text><g class="'+(highlight===i?'arrive':'')+'"><text y="10" fill="'+c+'" font-size="28">'+value+'</text><text y="39" fill="'+gold+'" font-size="19">'+mark+'</text></g></g>'
+ })
+ return [phone?'0 0 380 564':'0 0 992 332',art]
 }]
-}
-const a='1만 원',b='8천 원',empty='비어 있음',old='1만 원 · v1',fresh='8천 원 · v2',v1='가격 없음 · v1',v2='가격 없음 · v2'
-const seat=(t,p,d,l,c,e,m)=>frame(t,p,d,l,c,e,m,['좌석 DB','예매 요청','확정 결과'])
+const old='10,000원',now='7,000원',empty='—',miss=[old,empty,empty],read=[old,old,empty],late=[now,old,empty],v1='—|v1',v2='—|v2',held=old+'|v1',diff=[now,held,v2],fresh=[now,now+'|v2',v2]
+const mismatch=[2,1,'저장 거절']
+const account=(t,p,h=-1)=>frame(t,p,['10만 원|기준 v4','12만 원|기준 v4','8만 원|현재 v5'],h===2?[1,2,'v4 조건부 저장']:null,h,['출금 전 잔액','수정 요청','계좌 DB'])
 present([
-beat('title','할인 중에도 가격을 캐시에 담으려면','조금 전 읽은 가격을 지금 저장해도 될까요?'),
-frame('상품 가격은 DB에 있어요','예시 상품의 가격은 1만 원이에요. 매번 DB를 조회하는 부담을 줄이려고 자주 읽는 가격을 Redis에 복사해 둡니다.',a,'조회 시작',empty),
-frame('캐시에 가격이 없어요','요청이 먼저 Redis를 조회했어요. 이렇게 원하는 값이 없을 때를 캐시 미스라고 해요.',a,'미스',empty,'21','가격 없음'),
-frame('DB에서 읽은 값을 잠시 들고 있어요','요청은 DB에서 1만 원을 읽었어요. 아직 Redis에는 쓰지 않았어요.',a,a,empty,'01',a),
-frame('다음 요청을 위해 가격을 저장해요','이제 DB와 캐시의 값이 같아요. 이 사이에 가격이 바뀌지 않았거든요.',a,a,a,'12','저장'),
-frame('다음 요청은 DB 조회를 건너뛰어요','Redis에서 바로 가격을 찾았어요. 이런 캐시 적중이 많을수록 DB 조회가 줄어요.',a,'다음 요청 · 1만 원',a,'21',a),
-frame('되감기 · 저장이 잠시 늦어져요','첫 요청이 DB를 읽은 직후로 돌아왔어요. 이때 할인 작업이 시작됩니다.',a,a,empty),
-frame('할인 작업이 DB 가격을 바꿔요','DB에는 8천 원이 기록됐어요. 앞서 조회한 요청이 들고 있는 값은 여전히 1만 원이에요.',b,a,empty,'0'),
-frame('할인 작업이 캐시 키를 삭제해요','Redis의 DEL은 이미 없는 키를 무시해요. 삭제 전후 모두 비어 있는데, 여기서 대기하던 요청이 그대로 저장하면 다음 조회는 얼마를 받을까요?<small><a href="https://redis.io/docs/latest/commands/del/">Redis · DEL</a></small>',b,a,empty),
-frame('다음 조회에는 1만 원이 보여요','늦게 도착한 저장이 빈 캐시를 채웠어요. 다음 요청은 캐시에 가격이 있으니 DB의 8천 원을 확인하지 않아요.',b,a,a,'12','1만 원 저장'),
-beat('transition','비어 있을 때만 저장해도 두 시점을 구별할 수 없어요.','할인이 있었다는 흔적을 남기면 어떨까요?'),
-frame('다시 시작 · 가격이 없어도 버전은 남겨요','이번에는 Redis에 버전 표식이 있어요. 요청은 가격이 없다는 응답과 함께 현재 버전 v1을 기억해요.',a,'미스 · v1',v1,'21','v1'),
-frame('가격과 읽기 시작 시점을 짝지어요','DB에서 1만 원을 가져왔어요. v1은 이 조회가 시작될 때 본 Redis 표식이에요.',a,old,v1,'01',a),
-frame('저장 직전에 버전을 따로 확인해 볼게요','Redis에서 다시 읽은 버전도 v1이에요. 요청은 비교를 마쳤지만 저장 명령은 아직 보내지 않았어요.',a,old,v1,'21','v1 일치'),
-frame('그 틈에 할인이 시작돼요','할인 작업이 DB 가격을 바꿨어요. Redis 표식은 아직 v1이에요.',b,old,v1,'0'),
-frame('할인 작업이 새 표식 v2를 남겨요','기존 가격을 지우면서 새 버전을 기록했어요. 앞서 비교를 끝낸 요청이 이제 조건 없이 저장하면 어떻게 될까요?',b,old,v2,'2'),
-frame('이미 끝난 비교는 저장을 막지 못해요','확인할 때는 v1이 맞았어요. 하지만 저장할 때는 v2였고, 무조건 쓰면 할인 전 가격이 다시 들어가요.',b,old,a,'12','무조건 저장'),
-frame('되감기 · 비교와 저장을 Redis에 함께 맡겨요','표식이 v2로 바뀐 직후예요. 요청은 “아직 v1이면 1만 원을 저장해 줘”라는 조건을 보냅니다.',b,old,v2,'12','v1이면 저장'),
-frame('v1과 v2가 달라서 저장을 거절해요','Redis가 비교부터 저장 여부 결정까지 한 번에 처리해요. 다른 명령이 그 사이에 끼어들 수 없어 v2가 그대로 남아요.<small><a href="https://redis.io/docs/latest/develop/programmability/eval-intro/">Redis · 스크립트의 원자적 실행</a></small>',b,old,v2,'21','저장 거절'),
-beat('concept','비교 후 교환 (CAS)','기대한 값이 지금도 같을 때만 쓰도록 비교와 변경을 하나의 연산으로 묶어요.'),
-frame('실패한 요청은 캐시부터 다시 읽어요','앞서 읽은 1만 원을 버려요. 이번에는 가격 없이 v2만 돌아왔어요.',b,'미스 · v2',v2,'21','v2'),
-frame('재시도에는 DB 조회 비용이 들어요','캐시가 여전히 비어 있어 DB를 한 번 더 읽어요. 새로 얻은 가격은 8천 원이에요.',b,fresh,v2,'01',b),
-frame('이번에는 v2가 일치해요','Redis가 v2를 확인하고 같은 연산 안에서 8천 원을 저장해요. 다음 요청도 할인된 가격을 읽을 수 있어요.',b,fresh,fresh,'12','v2이면 저장'),
-frame('한계 · DB만 바뀐 순간으로 돌아가면','DB 할인과 Redis 표식 갱신은 별개예요. 이 순간에는 v1 조건이 통과할 수 있어 두 저장소가 항상 일치한다고 보장할 수는 없어요.',b,old,v1),
-seat('다른 상황 · 좌석을 두 사람이 골랐어요','두 요청이 모두 A석을 빈자리로 봤어요. 첫 요청이 먼저 예약을 확정했습니다.','A석 예약됨','두 번째 · 빈자리 봄','첫 번째 성공'),
-seat('두 번째 요청도 확정할 수 있을까요?','DB가 지금도 빈자리일 때만 예약하도록 조건을 검사하고 같은 연산에서 갱신해요. 두 번째 요청의 결과를 예상해 보세요.','A석 예약됨','두 번째 · 빈자리 봄','첫 번째 성공'),
-seat('두 번째 요청은 좌석을 얻지 못해요','DB가 현재 상태를 보니 이미 예약됐어요. 가격 캐시와 마찬가지로 처음 본 조건이 쓰는 순간에도 맞아야 해요.','A석 예약됨','두 번째 · 실패','첫 번째만 성공','1'),
-frame('가격으로 돌아오면, v2가 늦은 저장을 막아요','새 표식이 할인 사실을 남겨요. Redis가 v1을 기대한 쓰기를 원자적으로 거절하면 요청은 가격을 다시 읽어요.',b,old,v2,'21','저장 거절'),
-frame('다시 읽은 8천 원도 조건을 붙여 저장해요','재조회로 최신 가격을 얻고, 버전 검사로 그사이 또 무효화됐는지 확인해요. 여기서는 v2가 유지돼 저장에 성공했어요.',b,fresh,fresh,'12','v2이면 저장'),
-beat('takeaway','읽을 때의 조건이 여전히 맞을 때만 저장하세요.','저장하는 곳에서 비교와 쓰기를 한 번에 처리하고, 조건이 바뀌면 다시 읽으세요.'),
+beat('title','할인 중에도 가격을 빠르게 보여 주려면','할인 전에 읽은 가격이 뒤늦게 캐시에 들어가는 걸 어떻게 막을까요?'),
+frame('가격의 기준은 상품 DB예요','예시 상품의 가격은 10,000원이에요. 조회할 때마다 DB를 읽는 비용을 줄이려고 Redis에 가격 사본을 둬요.',miss),
+frame('조회 A가 Redis에서 가격을 찾아요','아직 가격 사본이 없어요. 이렇게 캐시에서 값을 찾지 못한 상황을 캐시 미스라고 해요.',miss,[1,2,'가격 조회']),
+frame('A가 DB에서 가격을 읽어 와요','A가 받은 10,000원은 요청이 처리되는 동안 메모리에 남아요. 아직 Redis에는 쓰지 않았어요.',read,[0,1,old],1),
+frame('A가 읽은 가격을 캐시에 채워요','다음 요청은 Redis에서 바로 10,000원을 얻을 수 있어요. 캐시 히트가 나면 DB 조회 한 번을 아껴요.',[old,old,old],[1,2,'SET 10,000원'],2),
+frame('다시, A가 가격을 읽은 직후예요','이번에는 저장이 잠시 늦어져요. 그사이에 다른 요청이 할인을 적용합니다.',read),
+frame('할인 요청이 DB 가격을 바꿔요','DB 가격은 7,000원이 됐어요. 먼저 읽은 A의 메모리에는 여전히 10,000원이 있어요.',late,null,0),
+frame('할인 요청이 Redis에서 가격 키를 지워요','DEL은 키가 없으면 아무것도 지우지 않아요. 삭제 전후 모두 빈칸이에요.'+source('commands/del','DEL'),[now,old,'—|DEL 후']),
+frame('이제 A가 10,000원을 쓰면 어떻게 될까요?','A는 DB에서 읽어 둔 값을 그대로 SET해요. 다음 요청이 Redis에서 받을 가격을 짚어 보세요.',late),
+frame('다음 요청은 할인 전 가격을 받아요','A가 빈자리를 10,000원으로 채웠어요. 빈칸인지 한 번 더 검사해도 할인 전과 후를 구별할 수 없어요.',[now,old,old],[1,2,'SET 10,000원'],2),
+beat('transition','두 번 다 비어 있던 캐시','할인이 있었다는 흔적을 남기면 어떨까요?'),
+frame('다시, 가격이 없는 캐시에서 시작해요','이번에는 Redis에 버전 표식 v1이 있어요. A는 가격이 없다는 사실과 함께 이 표식을 기억해요.',[old,v1,v1],[2,1,'미스 · v1'],1),
+frame('A는 v1을 기억한 채 가격을 읽어요','DB에서 받은 값은 전과 같은 10,000원이에요. v1은 A가 조회를 시작할 때 본 캐시 버전이에요.',[old,held,v1],[0,1,old],1),
+frame('할인 요청이 DB를 먼저 갱신해요','DB 가격만 7,000원으로 바뀌었어요. 이 순간에는 Redis도 A도 여전히 v1을 보고 있어요.',[now,held,v1],null,0),
+frame('이번엔 DEL 대신 새 표식 v2를 남겨요','Redis에는 여전히 가격이 없어요. 하지만 A가 기억한 v1과 현재 표식 v2가 달라졌어요.',diff,null,2),
+frame('A가 기억한 버전과 지금 버전이 같을까요?','A는 버전이 같을 때만 가격을 저장해 달라고 요청해요. Redis가 어떤 결정을 내릴지 예상해 보세요.',diff,[1,2,'v1 · 10,000원']),
+frame('v1과 v2가 달라서 저장을 거절해요','Redis는 v2를 그대로 둬요. A도 10,000원을 응답으로 보내지 않고 다시 조회해요.',diff,mismatch,-2),
+frame('A가 현재 표식 v2를 다시 받아요','가격은 아직 비어 있어요. A는 이전 가격을 버리고 v2를 기준으로 DB를 다시 읽을 준비를 해요.',[now,v2,v2],[2,1,'미스 · v2'],1),
+frame('다시 읽은 가격은 7,000원이에요','재조회에는 DB를 한 번 더 읽는 비용이 들어요. 그 덕분에 A는 할인된 가격으로 저장을 다시 시도할 수 있어요.',fresh,[0,1,now],1),
+frame('이번에는 버전이 같아 저장에 성공해요','Redis가 v2를 확인하고 7,000원을 저장해요. A는 이 가격을 응답하고 다음 요청도 같은 값을 읽어요.',[now,now+'|v2',now],[1,2,'v2 · 7,000원'],2),
+beat('question','비교와 저장을 두 명령으로 나눠도 될까요?'),
+frame('다시, 할인 직전에 A가 먼저 비교해요','A가 Redis에서 v1을 확인했어요. 비교는 통과했지만 저장 명령은 아직 보내지 않았어요.',[old,held,v1],[2,1,'v1 일치'],1),
+frame('비교 직후 DB에 할인이 적용돼요','A는 조금 전 비교를 통과했어요. 그사이 DB 가격은 7,000원으로 내려갔어요.',[now,held,v1],null,0),
+frame('저장 전에 Redis도 v2로 바뀌어요','이제 A가 앞선 비교만 믿고 SET하면 v2를 덮어써요. 비교 결과가 유효했던 시점은 이미 지났어요.',diff,null,2),
+beat('concept','원자적 비교 후 저장','Redis가 비교와 조건부 저장을 한 번에 처리해요. 두 동작 사이에 다른 명령이 끼어들 수 없어요.'),
+frame('Redis가 저장할 때 직접 비교해요','v2가 먼저 기록됐다면 A의 쓰기는 실패해요. 이 보장은 Redis 안에서만 적용돼요.'+source('develop/programmability/eval-intro','원자적 실행 예시'),diff,mismatch,-2),
+account('다른 예로, 계좌 잔액을 수정해 볼게요','수정 요청은 v4의 10만 원에 2만 원을 더했어요. 그런데 출금이 먼저 끝나 현재 잔액은 v5의 8만 원이에요. 12만 원을 저장해도 될까요?'),
+account('v4로 계산한 잔액은 저장을 거절해야 해요','가격을 다시 읽었듯이 현재 잔액으로 다시 계산해요. 8만 원에 2만 원을 더하면 10만 원이에요.',2),
+frame('가격 조회로 돌아와 볼게요','DB에는 할인이 적용됐지만 Redis는 아직 v1이에요. 이 구간에서는 버전 비교만으로 할인을 알아낼 수 없어요.',[now,held,v1]),
+frame('새 표식이 먼저 들어오면 이전 쓰기를 막아요','A가 기억한 v1은 그대로인데 Redis는 v2가 됐어요. Redis가 비교와 저장을 한 번에 처리하므로 10,000원은 들어가지 않아요.',diff,mismatch,-2),
+frame('A가 다시 읽어 할인 가격을 채워요','재조회한 7,000원을 저장할 때도 v2가 유지됐어요. 이 방식은 표식이 바뀐 뒤 도착한 이전 버전의 쓰기를 막아요.',[now,now+'|v2',now],[1,2,'v2 · 7,000원'],2),
+beat('takeaway','Redis에서 버전이 같을 때만 원자적으로 저장하고, 다르면 다시 읽어요.'),
 beat('thanks','감사합니다')
 ])
 </script></html>
