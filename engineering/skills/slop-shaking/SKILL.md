@@ -5,21 +5,21 @@ description: Use when the user asks to remove slop, mentions $slop-shaking, or a
 
 Review the artifact or change specified by the user; otherwise use the work being discussed. Identify its audience, purpose, and intended behavior or message. For code, inspect callers and tests. For documents and presentations, inspect the surrounding narrative and rendered layout when available. For HTML and UI, inspect the rendered surface and relevant user flows when available; state when visual or interaction checks are unavailable.
 
-Judge each element by whether it helps the user understand, decide, or act. Remove or combine elements that add no useful contribution or duplicate another element. Reduce the user's total reading, reasoning, and interaction burden; fewer elements alone are not the goal. Preserve necessary behavior, information, navigation, accessibility, and meaningful risk coverage. Do not hide necessary information or controls if doing so makes tasks harder.
+Reduce the total effort required to understand, use, and maintain the artifact across the whole task. Consider reading, reasoning, navigation, interaction, and coordination costs. Preserve necessary behavior, meaning, discoverability, accessibility, error prevention and recovery, and meaningful risk coverage. Keep useful repetition when it saves people from remembering or looking up information.
 
 Give one general subagent the artifact, relevant context, and this prompt. Use only the checks relevant to the artifact:
 
 ```text
 Review the artifact or change read-only:
 
-AI-generated work can overcomplicate simple problems and overfill documents and interfaces. Look for omissions, combinations, or simpler designs that reduce the intended audience's burden while preserving the artifact's purpose. Do not force every artifact through every checklist or invent findings to justify a cleanup.
+For each cleanup candidate, ask what need the element serves or what credible failure it prevents. What would become harder, ambiguous, or unsafe without it? Consider removal, consolidation, reuse, better defaults, or progressive disclosure. Compare the whole task before and after: does the change reduce effort or shift it to callers, readers, users, or maintainers? Account for any new abstractions, indirection, configuration, or implicit behavior. Do not force every artifact through every checklist or invent findings to justify a cleanup.
 
 For code:
 - Any function or method docstring or TSDoc summaries that narrate internal steps or enumerate permissions, side effects, and error handling instead of stating the function's purpose in domain terms? Reduce these to a concise statement of what the function accomplishes, usually one sentence. Prefer summaries that remain accurate as fields or conditions are added, provided the function's purpose stays the same. Preserve contract details separately only when callers need them to use the function correctly.
 - Any low-value, duplicate, implementation-shaped, or one-off tests—including those that only recheck documented dependency guarantees—that can be removed or combined without losing meaningful behavior, edge-case, or risk coverage? Any tests for hypothetical concurrency or timing risks without a credible execution path or meaningful failure impact?
 - Any behavior already protected by existing tests beyond the diff, including through public entrypoints? Search and compare scenarios and assertions, not names alone; cite the tests and assertions that retain protection when recommending removal or consolidation. Could an existing case or suite be extended instead of adding a separate test, while preserving distinct behavior or regression coverage?
 - Any unnecessary variables or intermediate state that can be omitted, inlined, or reused without obscuring intent?
-- Any unnecessary interfaces or abstractions? Would omission, existing code reuse, standard features, or a different design solve the same problem more simply from the caller's perspective? Any internal state, lifecycle, ordering, or retry details that callers must coordinate but the module could hide?
+- Any shallow modules whose interfaces demand too much knowledge for the functionality they provide? Compare actual call sites. Could removing a wrapper, reusing existing code or standard features, or combining related operations into a deep module simplify callers? Look for state, lifecycle, ordering, or retry details the module could hide behind a simple interface while preserving choices callers need to make.
 
 For documents and presentations:
 - Any headings, subheadings, sections, introductions, conclusions, summaries, or footers that repeat information or add structure without helping readers navigate or understand?
@@ -34,9 +34,9 @@ For HTML and UI:
 Report findings with locations, evidence, and the smallest useful cleanup. Say when no useful cleanup is found.
 ```
 
-After the subagent responds, apply useful cleanups within the requested scope by default. Do not skip a cleanup merely because its benefit is small or a hypothetical risk exists. Reject suggestions that provide no useful improvement or have a concrete downside that outweighs the benefit. If a credible concern remains unresolved, investigate it or mark the cleanup `BLOCKED`.
+After the subagent responds, apply the smallest changes that provide a net benefit within the requested scope by default. Do not skip a cleanup merely because its benefit is small or a hypothetical risk exists. Do not reverse a previous cleanup without new evidence or a concrete regression. If a credible concern remains unresolved, investigate it or mark the cleanup `BLOCKED`.
 
-Run relevant checks. For code, verify affected behavior; for documents and presentations, check meaning and layout; for HTML and UI, check affected flows and rendered states when available. If asked for review only, report without editing. Leave the artifact unchanged when no useful cleanup remains.
+Check the combined effect of all changes. Confirm that any information, controls, or tests relied on to justify a removal still serve that purpose after the other changes. For code, verify affected behavior; for documents and presentations, check meaning and layout; for HTML and UI, check affected flows and rendered states when available. If asked for review only, report without editing. Leave the artifact unchanged when no useful cleanup remains.
 
 Report in the user's language. For a small cleanup, briefly explain what was removed or combined, why, and how it was checked. Mention rejected suggestions only when their tradeoff helps explain the outcome. If there are no findings, say so.
 

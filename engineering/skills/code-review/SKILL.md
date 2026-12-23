@@ -3,7 +3,7 @@ name: ghosts:code-review
 description: Use only when the user explicitly requests a code review or invokes this skill. Do not trigger for implementation, debugging, refactoring, or routine verification requests. Performs a broad, read-only code review using general agents and complete result synthesis.
 ---
 
-Review the change read-only; the main agent may write pending PR comments only through the follow-up below. Use two general subagents by default. Give each the change context, the common instructions below, and its assigned question blocks. Do not add roles, review commands, or extra prompts.
+Review the change read-only; the main agent may write pending PR comments only through the follow-up below. Use one general subagent by default. Give each the change context, the common instructions below, and its assigned question blocks. Do not add roles, review commands, or extra prompts.
 
 Before assigning questions, the main agent identifies the key assumptions the change depends on, the affected boundaries, and 1–2 canonical same-layer sibling files (preferring recently updated, non-deprecated peers), shares them in the common context for all reviewers, and uses them to guide its own verification in proportion to risk.
 
