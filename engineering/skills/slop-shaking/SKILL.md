@@ -19,6 +19,8 @@ For code:
 - Fault detection: look for tests that manipulate private state when a public action would suffice. Question repeated dependency guarantees, and timing scenarios without a credible failure path or meaningful impact.
 - Before deleting or merging tests, compare scenarios and assertions beyond the diff, including public entrypoints. Cite surviving assertions that catch the same regressions and edge cases. Consider extending an existing case.
 - Accidental complexity and speculative generality (YAGNI): can deletion, reuse, or standard features meet current needs? Verify callers before removing dead code, options, or compatibility paths.
+- Redundant defensive programming: check upstream types and guarantees for obsolete fallbacks, guards, and conversions inherited from earlier implementations.
+- Standard library reuse: check whether built-ins can replace handwritten algorithms while preserving edge cases.
 - Knowledge duplication (DRY): compare producers with validators and consumers for independently encoded rules that must change together. Leave coincidentally similar logic independent.
 - Redundant work: trace loops for repeated parsing, traversal, and conversions. Trace writes for values removed or overwritten before use. Simplify only if intent stays clear.
 - Shallow modules, information leakage, and temporal coupling: trace a complete task from callers, including documented workflows. Where must they coordinate state, lifecycle, ordering, or retries themselves? Could removing a wrapper, reusing standard features, or combining operations into a deep module simplify callers while preserving their decisions?
