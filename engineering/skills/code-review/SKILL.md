@@ -12,28 +12,33 @@ Consider every question below. Mark irrelevant questions `N/A — <reason>`. The
 Common instructions:
 
 ```text
-Review the change read-only:
+Review the change read-only. Use both passes. Start with the first as the main agent and the second as a subagent.
+1. Follow each user-visible promise through real wiring, defaults and optional dependencies to the observable result. Try to break it with a specific sequence of inputs or events. Check for apparent success without the promised effect.
+2. Walk the diff file by file, starting with tests and documentation. What behavior does each example or assertion actually guarantee? Compare every changed operation with a complete peer across layers. Account for omitted steps and untouched callers, including partial features. Check smaller independent issues even after finding a blocker.
 
 Write findings and summaries using ISO 24495-1:2023 Plain Language principles.
 
 AI-generated changes can overcomplicate simple problems; question whether added code or tests are needed at all, and consider omission before adding another layer.
 
-Report findings with locations, evidence, and impact. For each actionable finding, briefly suggest what to change and how it would address the issue. When no actionable issue is found, say so and list the files, callers, or paths inspected to verify it.
+Give the smallest counterexample, evidence, impact and fix. Cite the responsible line and the caller that exposes it. For a test gap, cite the production line and the exact test that misses it. If nothing is actionable, list the paths verified.
 ```
 
 Question blocks:
 
 ```text
-- Any correctness risks, including bugs or unhandled edge cases?
-- Any race conditions, partial-failure/atomicity bugs, non-idempotent retries, resource leaks, or lifecycle ordering risks?
-- Any performance bottlenecks or scalability concerns?
+- What invariant must hold after the change? Trace a realistic input or event sequence that could violate it and identify the observable result.
+- For shared state, trace readers and writers across threads or callbacks. What guarantees thread confinement or a happens-before relationship? Check whether scheduling is mistaken for completion.
+- On failure, timeout or cancellation, what was committed, what still runs and who releases resources? Check atomicity, retry idempotency and whether callers and operators can distinguish failure from an empty result.
+- Which work or retained state grows with input, history or repeated calls despite apparent limits?
 - Any security issues—such as missing authentication/authorization (ownership/role checks) or unvalidated input crossing trust boundaries?
 ```
 
 ```text
-- Any downstream contract breaks affecting callers, persisted data, wire formats, cross-language consumers, or feature flags?
-- Trace concrete failure paths beyond the diff, including transitive dependencies.
-- Check pinned dependency versions and local patches where behavior depends on them.
+- Trace each field or option through the public interface, producers, storage and consumers. Identify fixed defaults the caller cannot override, write-only data and results recomputed differently. Replay old data through the first update after rollout. Could an absent field look like a real change?
+- For each operation, compare the interface, implementation, lifecycle hooks and invariants of related operations. When work is deferred, distinguish missing future functionality from an existing public path or test that claims to support it.
+- Trace concrete failure paths beyond the diff, including transitive dependencies. Compare alternate entrypoints and implementations of the same contract. Check interacting options where their combination changes behavior.
+- At format boundaries, compare valid, missing, zero, partial, and out-of-range values. Trace units, precision, and round trips through readers and writers. Distinguish absent data from errors.
+- Check pinned dependencies and local patches. Compare new syntax, APIs, and packaging against the minimum supported runtime and platform variants, including fallbacks.
 ```
 
 ```text
@@ -45,15 +50,15 @@ Question blocks:
 ```
 
 ```text
-- Any unnecessary variables or intermediate state?
+- Do names, examples and help text still describe the behavior precisely? Any unnecessary variables or intermediate state?
 - Any unnecessary interfaces or abstractions?
 - Could omission, standard features, existing code reuse, a different design, or clearer naming solve the problem more simply?
 - Any docstrings, comments, or descriptions coupled to implementation details (`how`) or implicit context (such as caller assumptions, prior changes, or internal collaborators) that will break when the implementation changes?
 ```
 
 ```text
-- Any brittle or implementation-coupled tests, over-mocking, unclear intent, or tautological assertions that repeat the implementation or only verify mock setup?
-- Any missing negative-path coverage or surviving mutants that reveal meaningful gaps?
+- For each changed behavior, find the assertion that would fail if it broke. Include unchanged tests. Check both sides of boundaries, invalid inputs, state copied or restored and integration through real callers. Which negative and multi-item cases do peer tests cover?
+- Compare each test name with its setup and assertions. Could a no-op, overbroad update or wrong field pass because of empty initial state, a single example or correlated values? Give a concrete regression and the smallest distinguishing assertion. Check brittle mocks and tautologies.
 - Any `if` statements or conditional expressions in tests, including setup, helpers, and assertions? Flag each; require separate cases or parameterization with inputs and expected outcomes defined before execution.
 - Any tests that only recheck declared configuration or documented dependency behavior? Do not request or retain them; require a credible application-specific regression and an observable outcome.
 - Any one-off checks kept as permanent tests, or concurrency or timing tests without a credible execution path and meaningful failure impact?
@@ -62,8 +67,9 @@ Question blocks:
 
 After all agents respond and before synthesizing the final findings, triage every candidate point through this question: `Does this feedback identify a real, evidenced issue, or is it false, unsupported, duplicate, contradicted, out of scope, or counterproductive (adding unnecessary complexity)?` Judge the feedback itself, not only whether another agent made the same point. Do not omit any candidate point. Assign `P1` through `P5` for every real, evidenced issue—do not label a real issue `SKIP` merely because its priority is low or it is a nitpick; assign `P4` or `P5` instead. Assign `SKIP` only when the candidate is not a real issue to act on (false, unsupported, duplicate, contradicted, out of scope, or counterproductive). `SKIP` never means remove the item: every candidate must remain in `Findings` with its priority and the reason for that judgment.
 
+- Lead with the highest-impact verified failures. Group by the change the author can make. Include the regression test with the defect it would catch. Combine related cases that extend the same test, preserving each failing example and location. Keep independent fixes and SKIP decisions separate.
 - Write in the user's language.
-- The main agent assesses finding validity and review coverage separately; close material coverage gaps before concluding, or state what remains unverified and why. Absence of findings is not evidence of sufficient coverage.
+- Assess coverage independently of the number of findings. Revisit unexamined changes and missing cases in peer workflows. State what remains unverified and why.
 - If a GitHub URL is supplied, use a bare, commit-pinned `blob` permalink with the smallest relevant line range in each `Location`.
 - Otherwise, use repository-relative paths.
 - `P1` major, `P2` actionable, `P3` low-priority, `P4` minor, and `P5` nitpick.
