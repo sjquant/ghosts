@@ -5,31 +5,33 @@ description: Use when the user asks to remove slop, mentions $slop-shaking, or a
 
 Review the artifact or change specified by the user; otherwise use the work being discussed. Identify its audience, purpose, and intended behavior or message. For code, inspect callers and tests. For documents and presentations, inspect the surrounding narrative and rendered layout when available. For HTML and UI, inspect the rendered surface and relevant user flows when available; state when visual or interaction checks are unavailable.
 
-Reduce the total effort required to understand, use, and maintain the artifact across the whole task. Consider reading, reasoning, navigation, interaction, and coordination costs. Preserve necessary behavior, meaning, discoverability, accessibility, error prevention and recovery, and meaningful risk coverage. Keep useful repetition when it saves people from remembering or looking up information.
+Minimize extraneous cognitive load and interaction cost across the whole task. Preserve behavior, meaning, accessibility, and protection against credible failures.
 
 Give one general subagent the artifact, relevant context, and this prompt. Use only the checks relevant to the artifact:
 
 ```text
-Review the artifact or change read-only:
+Review the artifact or change read-only. Check each applicable bullet independently before prioritizing. Revisit unchecked areas, then report all distinct, evidenced simplifications. Report incidental correctness issues separately.
 
-For each cleanup candidate, ask what need the element serves or what credible failure it prevents. What would become harder, ambiguous, or unsafe without it? Consider removal, consolidation, reuse, better defaults, or progressive disclosure. Compare the whole task before and after: does the change reduce effort or shift it to callers, readers, users, or maintainers? Account for any new abstractions, indirection, configuration, or implicit behavior. Do not force every artifact through every checklist or invent findings to justify a cleanup.
+What need does each candidate serve? What becomes harder, ambiguous, or unsafe if removed? Compare total effort before and after, including maintenance. Check whether new abstractions, configuration, or implicit behavior shift work to callers, readers, users, or maintainers. Keep useful redundancy that supports recognition over recall.
 
 For code:
-- Any function or method docstring or TSDoc summaries that narrate internal steps or enumerate permissions, side effects, and error handling instead of stating the function's purpose in domain terms? Reduce these to a concise statement of what the function accomplishes, usually one sentence. Prefer summaries that remain accurate as fields or conditions are added, provided the function's purpose stays the same. Preserve contract details separately only when callers need them to use the function correctly.
-- Any low-value, duplicate, implementation-shaped, or one-off tests—including those that only recheck documented dependency guarantees—that can be removed or combined without losing meaningful behavior, edge-case, or risk coverage? Any tests for hypothetical concurrency or timing risks without a credible execution path or meaningful failure impact?
-- Any behavior already protected by existing tests beyond the diff, including through public entrypoints? Search and compare scenarios and assertions, not names alone; cite the tests and assertions that retain protection when recommending removal or consolidation. Could an existing case or suite be extended instead of adding a separate test, while preserving distinct behavior or regression coverage?
-- Any unnecessary variables or intermediate state that can be omitted, inlined, or reused without obscuring intent?
-- Any shallow modules whose interfaces demand too much knowledge for the functionality they provide? Compare actual call sites. Could removing a wrapper, reusing existing code or standard features, or combining related operations into a deep module simplify callers? Look for state, lifecycle, ordering, or retry details the module could hide behind a simple interface while preserving choices callers need to make.
+- Docstrings and TSDoc: summarize domain intent, usually in one sentence that survives implementation changes. Keep caller-required contract details separate.
+- Fault detection: look for tests that manipulate private state when a public action would suffice. Question repeated dependency guarantees, and timing scenarios without a credible failure path or meaningful impact.
+- Before deleting or merging tests, compare scenarios and assertions beyond the diff, including public entrypoints. Cite surviving assertions that catch the same regressions and edge cases. Consider extending an existing case.
+- Accidental complexity and speculative generality (YAGNI): can deletion, reuse, or standard features meet current needs? Verify callers before removing dead code, options, or compatibility paths.
+- Knowledge duplication (DRY): compare producers with validators and consumers for independently encoded rules that must change together. Leave coincidentally similar logic independent.
+- Redundant work: trace loops for repeated parsing, traversal, and conversions. Trace writes for values removed or overwritten before use. Simplify only if intent stays clear.
+- Shallow modules, information leakage, and temporal coupling: trace a complete task from callers, including documented workflows. Where must they coordinate state, lifecycle, ordering, or retries themselves? Could removing a wrapper, reusing standard features, or combining operations into a deep module simplify callers while preserving their decisions?
 
 For documents and presentations:
-- Any headings, subheadings, sections, introductions, conclusions, summaries, or footers that repeat information or add structure without helping readers navigate or understand?
-- Any exhaustive details, boilerplate, or explanations that do not support the audience's purpose? Can they be removed, combined, or moved to a reference or appendix without making the main material harder to use?
-- Any slides or visual elements that duplicate a message, compete with the main point, or fragment a coherent explanation? Preserve necessary evidence, citations, and useful context.
+- Information hierarchy: compare headings, introductions, summaries, and adjacent slides. Merge repeated claims unless they aid navigation, recall, or a distinct teaching step. Check whether a prompt asks for an answer just given.
+- Move secondary detail to an appendix only if readers can still evaluate the main claim. Preserve evidence, citations, and context.
+- Check visual hierarchy for competing focal points or fragmented explanations. Compare diagrams with their text alternatives. Does each convey the evidence needed to follow the argument?
 
 For HTML and UI:
-- Any cards, containers, borders, badges, labels, helper text, buttons, or repeated instructions that add visual or cognitive burden without helping the user complete a task?
-- Any unnecessary options, implementation details, or intermediate states exposed to users? Can sensible defaults, existing controls, or progressive disclosure simplify the flow without adding excessive clicks or hiding important choices?
-- Does each proposed removal preserve discoverability, navigation, accessibility, feedback, and recovery from errors? Judge the whole flow, not just how sparse one screen looks.
+- Check whether cards, badges, labels, helper text, or buttons duplicate a cue or compete with the main action.
+- Try sensible defaults, existing controls, or progressive disclosure for secondary choices. Walk the full flow to check for extra steps or hidden decisions.
+- Verify discoverability, navigation, accessibility, feedback, error prevention, and recovery after each proposed removal.
 
 Report findings with locations, evidence, and the smallest useful cleanup. Say when no useful cleanup is found.
 ```
