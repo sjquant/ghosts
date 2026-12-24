@@ -87,3 +87,51 @@ Base was ed1f3ef. Terms added only terminology to Base. Depth defined the interf
 | Transfer | Base vs Final | 9 → 12 | 13 → 24 |
 
 Base flagged inconsistent key usage but missed the redundant normalization layer. Final distinguished the private forwarding step from the useful public API. The key favors explicit tradeoffs. For example, Base identified duplicate adapter cleanup in all three transfer reviews but earned no factory points because it never assessed the value of the factory itself. Final retained the factory and mentioned the cleanup risk in two reviews. Perfect scores here do not establish exhaustive discovery.
+
+## Open discovery
+
+Use this test to measure which boundaries the skill chooses. Keep the named cases above for testing judgment in isolation. Start with the two frozen skill files and the snapshot function from step 1. Use the first three projects for development. Freeze the winner before opening the last three. Once used for tuning, a repository is no longer a fresh test.
+
+```bash
+snapshot pallets/click 8.2.1 click fd183b2ced1cb5857784fe7fb22f4982f671f098
+snapshot pytest-dev/pluggy 1.6.0 pluggy fd08ab5f811a9b2fa9124ae8cbbd393221151e2c
+snapshot theskumar/python-dotenv v1.1.1 dotenv 16e660d384b942b11879b44500afbbe021650448
+
+snapshot pypa/packaging 24.2 packaging d8e3b31b734926ebbcaff654279f6855a73e052f
+snapshot pallets-eco/blinker 1.9.0 blinker 669f3a027828d19786e708b511277fabcd6b9532
+snapshot jd/tenacity 9.1.2 tenacity 62787c34bb052d28d814bc07e5c3caed22cd73a2
+```
+
+Run three paired trials per comparison as in step 2. Substitute only the workspace, skill filename, three repository names and output path. Keep file names, expected issues and prior findings out of the review prompt.
+
+> Under DIRECTORY read only SKILL and the three upstream checkouts REPOS. Independently apply the skill to each entire library. Choose what to inspect yourself. Read source, tests and docs as needed. Do not run project code or edit repositories. For each library return OK or up to two most consequential design findings ranked, max 95 words each. Cite file:line evidence, impact and recommendation. Save your complete first response in OUTPUT, one line per finding beginning with repository name and rank.
+
+Pool all six responses under anonymous IDs and shuffle individual findings. A fresh judge checks source, tests and contrary evidence. Record ID, repository, rank, shared topic label, score, layer comparison flag and source evidence per finding.
+
+| Points | Criterion |
+| --- | --- |
+| 0 | Unsupported premise, isolated bug or no concrete caller burden |
+| 1 | Real but minor cost, displaced complexity or lost behavior |
+| 2 | Consequential caller burden or duplicated decision with a viable change preserving choices |
+| 3 | Also simplifies multiple real callers or paths and addresses a nontrivial constraint |
+
+Mark OK as unscored. Flag only explicit comparisons of the caller cost of keeping, merging or removing a layer. Moving a policy alone does not qualify. This flag is independent of the score.
+
+Compare useful findings (2–3) per pair, then report useful / reported, score-3 count, distinct useful topics and flagged useful findings. Count repeats for yield and collapse them for breadth. Prefer gains in at least two pairs without more zeroes. Inspect differences in topic coverage before adopting. A short list can score well while missing important boundaries. There is no recall denominator.
+
+### 2026-12-24 discovery results
+
+A was 8dc528c. B added open exploration of several operations, ranked by caller burden. C required checking two paths, D requested an explicit alternative, E requested a layer comparison when material, and F required one for the strongest finding. C through F varied B. Fresh reviewers and judges used inherited defaults, with exact model and effort unavailable. Reviews were source-only. Each entry below counts useful findings over all reported findings, including repeats.
+
+| Cycle | A | B | Challenger |
+| --- | --- | --- | --- |
+| 1 | 10/16 | 16/16 | |
+| 2 | | 17/18 | C 11/11 |
+| 3 | | 16/16 | D 12/12 |
+| 4 | | 16/16 | E 13/15 |
+| 5 | | 12/12 | F 13/13 |
+| 6, fresh repositories | 11/14 | 14/16 | F 11/14 |
+
+Cycle 6 pooled three runs each of A, B and F. A second blind judge agreed on usefulness for 43 of 44 findings. Both judges counted 14 useful findings for B and 11 for A. This comparison selected the revision, so use other projects for future independent confirmation.
+
+B found eight distinct useful topics versus five for A and six for F under the primary judge. B improved yield in two pairs and tied one (5/3/6 versus 3/3/5). Both A and B had nine score-3 findings. B traced the same sleep transition across five Tenacity drivers and left runtime-specific waiting with each driver. F made explicit layer comparisons in nine useful findings versus zero for A and B. We selected B for breadth. The experiment does not show better spontaneous identification of shallow layers.
