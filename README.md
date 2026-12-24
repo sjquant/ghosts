@@ -16,7 +16,6 @@ flowchart TD
     A -.-> W["work-breakdown · tracks & milestones"]
     G -.-> W
     W --> RZ["raze · implement, review & simplify"]
-    W -. "Parallel issues" .-> ST["stack-pr · parallel stacked PRs"]
     G -. "Single task" .-> RZ
     RZ --> SP["split-pr · split into reviewable PR stack"]
     RZ -. "Single PR" .-> P["github-pr · commit, push, and open a PR"]
@@ -68,7 +67,6 @@ For installation selectors, use the source path, such as `--include skills/code-
 | [github-issue](engineering/skills/github-issue/SKILL.md) | Create or update GitHub issues, sub-issues, and dependencies. |
 | [github-pr](engineering/skills/github-pr/SKILL.md) | Commit and push changes, then create or update their pull request. |
 | [split-pr](engineering/skills/split-pr/SKILL.md) | Split a completed branch into a verified, reviewer-friendly PR stack using thin vertical slices or outside-in layers. |
-| [stack-pr](engineering/skills/stack-pr/SKILL.md) | Implement GitHub issues in parallel and build stacked PRs in dependency order. |
 | [explain-diff](engineering/skills/explain-diff/SKILL.md) | Explain public-interface changes read-only with before/after usage examples, compatibility impact, and optional visual HTML lessons. |
 | [self-comments](engineering/skills/self-comments/SKILL.md) | Add or sync draft pending PR review comments with file summaries, inline explanations, and optional UI screenshots. |
 | [write-adr](engineering/skills/write-adr/SKILL.md) | Record an engineering decision, its context, and its rationale. |
