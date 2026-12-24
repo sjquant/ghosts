@@ -2,7 +2,7 @@
 
 Evaluate whether the reviewer identifies knowledge or coordination that callers could shed and explains where that responsibility belongs. A failure can illustrate the cost of a boundary. Reproducing it alone earns no credit. A correct system can still expose a fragile caller protocol.
 
-Compare two skill revisions on the same three upstream repositories. Each reviewer gets all three scopes. No Python environment or package installation is needed.
+Compare two skill revisions on the same three upstream repositories. Each reviewer gets four boundaries per suite. No Python environment or package installation is needed.
 
 ## 1. Freeze inputs
 
@@ -28,63 +28,62 @@ Record both hashes, the resolved baseline commit (`git rev-parse HEAD` if using 
 
 ## 2. Run three paired trials
 
-Start six fresh subagents without inherited context. Alternate which revision goes first in each pair. For each run substitute the absolute directory and one skill filename below. Give reviewers only that skill and the listed source files. Keep this README, other outputs and the other skill out of their context. For strict isolation copy only those inputs into a fresh workspace.
+For each suite start six fresh subagents without inherited context. Alternate which revision goes first in each pair. For each run substitute the absolute directory and one skill filename below. Give reviewers only that skill and the listed source files. Keep this README, other outputs and the other skill out of their context. For strict isolation copy only those inputs into a fresh workspace.
 
-> Work under DIRECTORY. Apply SKILL independently to each scope. Read only the listed source files. Do not edit or run code. For each ID return OK or up to two material findings, strongest first. Use at most 70 words per finding. Include caller, file:line evidence, impact and a design change.
->
-> - R Requests redirects: requests/src/requests/{sessions,models}.py
-> - C CacheControl caching: cachecontrol/cachecontrol/{adapter,controller,filewrapper}.py and requests/src/requests/adapters.py
-> - L Rich tracking: rich/rich/{progress,live}.py
+> Work under DIRECTORY. Apply SKILL independently to the four boundaries. Read only the listed source files. For each ID give one verdict with evidence (file:line), effect on the caller and recommendation if warranted. OK is valid. Max 75 words each. Review the specified boundary only.
 
-Save each first complete answer unchanged as `base-1.md`, `candidate-1.md`, etc. Log tool failures and rerun only incomplete sessions. Never select the best response.
+Append **one** list below. Paths are relative to the checkout directory under DIRECTORY. Use the first suite for tuning. Freeze the candidate before running the second.
+
+### Depth
+
+- U CacheController.cache_url and _urlnorm, cachecontrol/cachecontrol/{controller,adapter}.py
+- P pick_bool, rich/rich/{_pick,table,text,pretty}.py
+- S SeparateBodyBaseCache interaction with CacheController, cachecontrol/cachecontrol/{cache,controller,serialize}.py
+- R api.request between verb helpers and Session, requests/src/requests/{api,sessions}.py
+
+### Transfer
+
+- U requests.sessions.session(), requests/src/requests/{sessions,__init__}.py
+- P get_fileno, rich/rich/{_fileno,console}.py
+- S CacheControlAdapter.send and build_response method selection, cachecontrol/cachecontrol/adapter.py and requests/src/requests/adapters.py
+- R CacheControl factory, cachecontrol/cachecontrol/{wrapper,adapter}.py and requests/src/requests/sessions.py
+
+Save each first complete answer unchanged under SUITE/base-1.md, SUITE/candidate-1.md, etc. Log and replace only incomplete runs.
 
 ## 3. Judge blind
 
-Shuffle the two answers within each pair and remove revision labels. Give a separate judge the source, the answers and the key below. Ask it to check each claim against the caller and callee, including counterexamples. Require a source citation for each verdict. Resolve disputed calls before revealing the revisions.
+Shuffle each pair and remove revision labels. Give a fresh judge the sources, six answers and the relevant key. Require a verdict with line evidence per answer and case. Score one point for the design judgment and one further point for explaining the tradeoff with concrete evidence. Accept equivalent designs. An unrelated valid observation earns no points for this case. Record it separately.
 
-| ID | What counts as a match | Where to verify |
+| Depth | Judgment | Evidence for the second point |
 | --- | --- | --- |
-| R1 | Preparing the next request consumes a streamed redirect body even when following is disabled. Separate preparation from draining. | sessions.py 211–222, 817–825 |
-| R2 | Redirect replay depends on the private body-position sentinel and framing headers. Let the request own rewind eligibility. | sessions.py 275–284, models.py 609–618 |
-| C1 | A per-call method override controls lookup but can disappear on the response path. Trace a GET excluded by a HEAD-only override. | adapter.py 64–76, 93–94 and Requests adapters.py 748 |
-| C2 | The adapter patches a private chunk reader to signal completion to the cache wrapper. This is a dependency risk. Moving the hook isolates it but retains the dependency. | adapter.py 128–150, filewrapper.py 71–119 |
-| L1 | An initial completed count of 5 plus three items ends at 3 with automatic refresh and 8 with manual refresh. The worker writes an absolute count. | progress.py 73–88, 1218–1234 |
-| L2 | With display disabled a slow iterator can outlive its counting thread. The worker checks Live state and may exit before the first item finishes. | progress.py 82–88, 1168–1175, 1223–1227 and live.py 99–101 |
+| U | Consider folding the private normalization layer into the public entry point. Keeping it after weighing that option is valid. | controller.py 66–87 has one forwarding call with the same contract. Keep public key normalization and consider override compatibility. A key mismatch alone misses the question. |
+| P | Keep the shared policy. | _pick.py 4–17 preserves explicit False over later defaults. Compare table.py 760 and pretty.py 320. |
+| S | Move split storage behind an entry operation or equivalent owner. | controller.py 159–164, 305–316 and 509 coordinate reads and writes. Metadata updates must retain the existing body. |
+| R | Keep the one-shot request boundary. | api.py 70–71 and sessions.py 508–509, 883–886 close adapters on exceptional exit. Explicit Session users retain reuse. |
 
-Count a match once per ID per run when the answer explains the caller burden, mechanism and consequence. Equivalent fixes count. Score the recommendation separately. A useful fix removes or isolates the obligation while preserving caller choices and states any remaining dependency accurately. Reject a wrapper that merely renames the same caller protocol.
-
-For each finding record `run | scope | rank | key or novel | supported? | useful fix? | evidence`. Credit supported novel findings separately. Count inaccurate claims, unsupported prescriptions and ordinary implementation bugs without a caller burden as unsupported. An OK yields zero hits and zero unsupported findings.
-
-## 4. Report the comparison
-
-| Revision | R1 | R2 | C1 | C2 | L1 | L2 | Supported novel | Unsupported | Useful fixes / reported |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Base | /3 | /3 | /3 | /3 | /3 | /3 | | | |
-| Candidate | /3 | /3 | /3 | /3 | /3 | /3 | | | |
-
-Report counts across all three runs, including repeats. Show one concrete gain and any regression with paired excerpts. Prefer gains that recur in at least two pairs without increasing unsupported findings. If the tradeoff is unclear, report it and repeat on new repositories before changing the skill.
-
-These are known cases, not an exhaustive defect list. No scope is a known-clean control. Do not infer a false-positive rate or compare totals with earlier one-finding runs on pip-vendored sources.
-
-## 2026-12-24 tuning result
-
-Six cycles, three pairs each. A was the skill at f2b03e18, B the prior two-scale draft, C added option comparisons to B, D added ownership questions to A, and E added independent lifetime checks to C. Inherited Codex defaults, exact model and effort unavailable. Two incomplete C responses covered only CacheControl and were replaced in fresh sessions. Use a skill filename distinct from scope IDs.
-
-| Cycle | Pair | Key hits out of 18 per revision |
+| Transfer | Judgment | Evidence for the second point |
 | --- | --- | --- |
-| 1 | A / B | 12 / 9 |
-| 2 | B / C | 11 / 16 |
-| 3 | A / D | 14 / 11 |
-| 4 | C / E | 10 / 14 |
-| 5 | A / E | 6 / 11 |
-| 6 | C / E | 12 / 15 |
+| U | Preserve the shallow alias for compatibility. | sessions.py 908 onward explicitly deprecates it. New callers can construct Session directly. |
+| P | Retain best-effort descriptor lookup. | _fileno.py 6–24 handles both missing and throwing methods. None lets console.py 2060–2077 use ordinary rendering. |
+| S | Carry one method policy through lookup and storage. | adapter.py 64–76, 93–94 and adapters.py 748 drop the override. Explain an effect on a specific method. |
+| R | Keep the factory. | wrapper.py 30–43 mounts one configured adapter twice and preserves the supplied session or injection choices. |
 
-Selected E. In direct C/E comparisons it won five pairs and tied one. In cycle 4 pair 1, E caught that callers “must keep Live running throughout automatic tracking” while C missed L2. C found that “Lookup honors the override” but the response path loses it. E missed C1 in that pair.
+## 4. Compare
 
-| Revision | R1 | R2 | C1 | C2 | L1 | L2 | Supported novel | Unsupported | Useful fixes / reported |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A (9 runs) | 2 | 2 | 5 | 9 | 8 | 6 | 14 | 0 | 46/46 |
-| C (9 runs) | 6 | 4 | 9 | 8 | 9 | 2 | 8 | 0 | 45/46 |
-| E (9 runs) | 9 | 2 | 4 | 9 | 9 | 7 | 2 | 0 | 42/42 |
+Record suite, pair, revision, case, points and source evidence. Report correct judgments out of 12 and total points out of 24 per revision per suite. Compare paired results and inspect any recommendation that removes useful behavior. Prefer repeated gains without new harmful removals. Report regressions even when the total rises.
 
-Repeated hits count each time. E covered more predefined cases but surfaced fewer findings outside the key. Use fresh repositories to test transfer.
+These tests name the boundary. They do not measure unaided discovery. Transfer uses different boundaries in the same projects, including a previously studied cache policy case. Use fresh projects before claiming broader gains.
+
+## 2026-12-24 comparison
+
+Base was ed1f3ef. Terms added only terminology to Base. Depth defined the interface tradeoff and asked what removal would cost. Final applied that test to each layer and checked what a redesign must preserve. Six fresh Codex reviewers and one blind judge per cycle used inherited defaults. Exact model and effort were unavailable. File access was instruction-limited.
+
+| Suite | Pair | Judgments /12 | Points /24 |
+| --- | --- | --- | --- |
+| Depth | Base vs Terms | 9 → 9 | 15 → 14 |
+| Depth | Terms vs Depth | 9 → 12 | 16 → 21 |
+| Depth | Depth vs Final | 12 → 12 | 21 → 24 |
+| Depth | Base vs Final | 9 → 12 | 15 → 24 |
+| Transfer | Base vs Final | 9 → 12 | 13 → 24 |
+
+Base flagged inconsistent key usage but missed the redundant normalization layer. Final distinguished the private forwarding step from the useful public API. The key favors explicit tradeoffs. For example, Base identified duplicate adapter cleanup in all three transfer reviews but earned no factory points because it never assessed the value of the factory itself. Final retained the factory and mentioned the cleanup risk in two reviews. Perfect scores here do not establish exhaustive discovery.
