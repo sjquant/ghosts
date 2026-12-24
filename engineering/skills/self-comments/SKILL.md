@@ -35,11 +35,25 @@ For each distinct visible change across the PR:
 
 Write in the user's language (`변경점` / `변경이유` in Korean, or `What changed` / `Why` in English). Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
-Format every comment with standalone bold section headers, a `Before`/`After` table for `**변경점**`, and flat `-` bullets (one concise point per bullet, no nested bullets or inline prose after the label):
+### Shared layout
 
 - **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
 - **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the heading, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
-- **High-level Mermaid diagram (optional, file-level comments)**: When a single file's control flow, lock ordering, or state transitions changed substantially (not simple CRUD or config edits), optionally place one compact 4–6 node `mermaid` block (`flowchart LR` or `sequenceDiagram`, quoting labels with `()`, `:`, or `/`) above `**변경점**` to show the coarse-grained flow. Leave cross-file architecture diagrams to the PR body.
+
+### File-level comments
+
+After the heading and any screenshots, open with a short paragraph explaining what this file does, what prompted the change, and how behavior or responsibilities shift. Choose depth per file based on the size of the meaningful change and how much reasoning it takes to understand. A large mechanical migration may need little explanation, while a small change in failure ordering may need a walkthrough.
+
+- **One focused change**: A few sentences may be enough. Keep the omission rules in section 2.
+- **Several related changes**: Use a table with columns suited to the comparison (e.g., method / change / responsibility). Explain the important distinction or consequence in prose around the table, without repeating each row.
+- **Substantial redesign or policy change**: Organize the explanation under descriptive, optionally numbered subheadings. Follow the questions a reviewer would ask. Show a representative caller before and after in fenced code blocks when usage changes. For subtle ordering or failure handling, walk through a concrete scenario or use a Mermaid diagram. Show related callers only where they clarify this file’s responsibilities.
+
+Choose only the sections and examples that help explain this diff. Ground snippets and claims in the base and head code. Put the rationale beside the decision it explains.
+
+### Inline comments
+
+Use standalone bold section headers, a Before/After table and flat bullets (one concise point per bullet).
+
 - **`**변경점**` (What changed)**: Use a `Before` / `After` markdown table (e.g., `| 항목 | Before | After |`, using `없음` / `None` for newly added items) with brief context on what feature, data, or flow this code belongs to. For inline comments, summarize behavioral or intent differences rather than narrating syntax line by line; for tricky ordering, branching, or concurrency changes, add a one-line concrete trace (`상황 → 경로 → 결과`) below the table when it clarifies behavior faster than prose.
 - **`**변경이유**` (Why)**: Explain in separate short bullets: what problem, constraint, or limitation prompted the change; why simpler or obvious alternatives were not chosen when non-obvious; and what existing behavior or data remains unchanged (blast-radius boundary), stating any external caller or table fact the rationale relies on.
 
@@ -63,23 +77,20 @@ Inline comment example:
 - 정산 신청 경로(`request_settlement`)의 검증 순서와 기존 마감 시각 정책은 변경하지 않았습니다.
 ```
 
-File-level comment example:
+File-level comment example (several related changes):
 
 ```markdown
-### 제휴 정산 배치의 대상 조회 및 금액 계산 기준 변경
+### 역할 변경 시 인증 캐시를 처리하는 시점
 
-**변경점**
+기존에는 역할을 변경한 뒤에 인증 캐시를 무효화했습니다. 이때 캐시 갱신이 늦어지면 삭제한 역할로 계속 접근할 수 있었습니다. 이제 권한이 줄어드는 경우에는 DB를 변경하기 전에 캐시부터 차단합니다.
 
-| 항목 | Before | After |
+| 작업 | 캐시 처리 | Redis 장애 시 |
 | --- | --- | --- |
-| 정산 대상 조회 | `PartnerSales`에서 제휴 코드 건을 함께 조회 | `AffiliateSale` 독립 원장에서 미정산 건만 조회 |
-| 수수료 계산 | 결제 시점의 고정 요율 적용 | 승인 시점에 기록된 수익금(`commissionAmount`) 그대로 합산 |
-| 이관 추적용 ID | 없음 | `legacyPartnerSaleId`로 기존 행과 매핑 보관 |
+| 역할 추가·만료일 연장 | 커밋 후 무효화 | 변경 허용 |
+| 역할 삭제·만료일 단축 | 커밋 전 차단 | 변경 거부 |
+| 만료일 동일 | 생략 | 영향 없음 |
 
-**변경이유**
-- `PartnerSales`는 파트너 자격이 필요한 상품 수익용이라 제휴마케팅과 정산 원장을 분리해야 요율 변경이나 소급 정산 시 서로 영향을 주지 않습니다.
-- 기존 테이블에 플래그 컬럼을 추가하는 대신 원장을 나눈 이유는 향후 정산 주기·취소 정책을 독립적으로 바꿀 수 있게 하기 위함입니다.
-- 이 단계에서는 기존 쓰기 경로를 바꾸거나 과거 데이터를 삭제하지 않습니다.
+예를 들어 만료일을 내일에서 오늘로 앞당길 때 캐시 차단에 실패하면 변경도 중단합니다. 반대로 만료일을 연장할 때는 캐시에 이전 만료일이 남아도 사용자가 새 권한을 늦게 받는 데 그치므로 변경을 허용합니다.
 ```
 
 ## 5. Syncing outdated comments and safety
@@ -87,7 +98,7 @@ File-level comment example:
 GitHub allows only one `PENDING` review per user per PR—always reuse the existing pending review when one exists rather than creating a second one.
 
 When re-running on an updated PR, **audit every existing pending comment against the latest diff and current code**—never skip a file or comment solely because one already exists:
-- **Keep** pending comments whose table rows, bullets, symbols, line anchors, and attached screenshots still accurately match the current diff and follow the screenshot placement rule above.
+- **Keep** pending comments whose explanations, examples, tables, symbols, line anchors, and attached screenshots still accurately match the current diff and follow the screenshot placement rule above.
 - **Remove duplicate screenshots** from other pending comments, keeping useful text. Reuse an accurate image URL in the selected comment. If a published self-comment already shows the same result, omit the duplicate from pending comments.
 - **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the summary table, rationale, or screenshot needs updating to match new commits.
 - **Delete and recreate** (`DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}`, then add to the pending review) when an inline comment's target line shifted (`position: null` or moved hunk), because `PATCH` cannot re-anchor `line` or `commit_id`.
