@@ -103,7 +103,13 @@ If a PR link is supplied and actionable findings remain, show the review first a
 
 Add one comment per finding at the smallest relevant diff range, checking for changed code and duplicate pending comments. Leave findings that cannot be anchored in chat. Keep the review unsubmitted and report what was saved; do not fall back to published comments.
 
-Use this format in the user's language, including `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
+Before saving, revisit the discussion for each finding and check the draft against the latest diff. Write for someone who has not read the chat. Keep the headings and fields below, expanding them as needed to preserve the substance of the discussion.
+
+- Place the final relevant code snippet in a language-tagged fenced block next to the evidence or suggested fix. Distinguish current behavior from proposed code.
+- Keep diagrams (including fenced `mermaid` blocks), tables, and step-by-step traces in their original form next to the point they explain.
+- Explain why the change is needed and why the proposed fix works. Include concrete examples, constraints, and tradeoffs that shaped the recommendation. Omit chat history, superseded drafts, and unsupported claims.
+
+Use the user's language, including `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
 
 ```markdown
 ### AI Review · <P1|P2|P3|P4|P5> · <title>
