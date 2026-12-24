@@ -33,7 +33,7 @@ For each distinct visible change across the PR:
 
 ## 4. Comment format
 
-Write in the user's language (`변경점` / `변경이유` in Korean, or `What changed` / `Why` in English). Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
+Write in the user's language. Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
 ### Shared layout
 
@@ -49,6 +49,22 @@ After the heading and any screenshots, open with a short paragraph explaining wh
 - **Substantial redesign or policy change**: Organize the explanation under descriptive, optionally numbered subheadings. Follow the questions a reviewer would ask. Show a representative caller before and after in fenced code blocks when usage changes. For subtle ordering or failure handling, walk through a concrete scenario or use a Mermaid diagram. Show related callers only where they clarify this file’s responsibilities.
 
 Choose only the sections and examples that help explain this diff. Ground snippets and claims in the base and head code. Put the rationale beside the decision it explains.
+
+File-level comment example (several related changes):
+
+```markdown
+### 역할 변경 시 인증 캐시를 처리하는 시점
+
+기존에는 역할을 변경한 뒤에 인증 캐시를 무효화했습니다. 이때 캐시 갱신이 늦어지면 삭제한 역할로 계속 접근할 수 있었습니다. 이제 권한이 줄어드는 경우에는 DB를 변경하기 전에 캐시부터 차단합니다.
+
+| 작업 | 캐시 처리 | Redis 장애 시 |
+| --- | --- | --- |
+| 역할 추가·만료일 연장 | 커밋 후 무효화 | 변경 허용 |
+| 역할 삭제·만료일 단축 | 커밋 전 차단 | 변경 거부 |
+| 만료일 동일 | 생략 | 영향 없음 |
+
+예를 들어 만료일을 내일에서 오늘로 앞당길 때 캐시 차단에 실패하면 변경도 중단합니다. 반대로 만료일을 연장할 때는 캐시에 이전 만료일이 남아도 사용자가 새 권한을 늦게 받는 데 그치므로 변경을 허용합니다.
+```
 
 ### Inline comments
 
@@ -77,22 +93,6 @@ Inline comment example:
 - 정산 신청 경로(`request_settlement`)의 검증 순서와 기존 마감 시각 정책은 변경하지 않았습니다.
 ```
 
-File-level comment example (several related changes):
-
-```markdown
-### 역할 변경 시 인증 캐시를 처리하는 시점
-
-기존에는 역할을 변경한 뒤에 인증 캐시를 무효화했습니다. 이때 캐시 갱신이 늦어지면 삭제한 역할로 계속 접근할 수 있었습니다. 이제 권한이 줄어드는 경우에는 DB를 변경하기 전에 캐시부터 차단합니다.
-
-| 작업 | 캐시 처리 | Redis 장애 시 |
-| --- | --- | --- |
-| 역할 추가·만료일 연장 | 커밋 후 무효화 | 변경 허용 |
-| 역할 삭제·만료일 단축 | 커밋 전 차단 | 변경 거부 |
-| 만료일 동일 | 생략 | 영향 없음 |
-
-예를 들어 만료일을 내일에서 오늘로 앞당길 때 캐시 차단에 실패하면 변경도 중단합니다. 반대로 만료일을 연장할 때는 캐시에 이전 만료일이 남아도 사용자가 새 권한을 늦게 받는 데 그치므로 변경을 허용합니다.
-```
-
 ## 5. Syncing outdated comments and safety
 
 GitHub allows only one `PENDING` review per user per PR—always reuse the existing pending review when one exists rather than creating a second one.
@@ -100,7 +100,7 @@ GitHub allows only one `PENDING` review per user per PR—always reuse the exist
 When re-running on an updated PR, **audit every existing pending comment against the latest diff and current code**—never skip a file or comment solely because one already exists:
 - **Keep** pending comments whose explanations, examples, tables, symbols, line anchors, and attached screenshots still accurately match the current diff and follow the screenshot placement rule above.
 - **Remove duplicate screenshots** from other pending comments, keeping useful text. Reuse an accurate image URL in the selected comment. If a published self-comment already shows the same result, omit the duplicate from pending comments.
-- **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the summary table, rationale, or screenshot needs updating to match new commits.
+- **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the explanation, example, table, rationale, or screenshot needs updating to match new commits.
 - **Delete and recreate** (`DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}`, then add to the pending review) when an inline comment's target line shifted (`position: null` or moved hunk), because `PATCH` cannot re-anchor `line` or `commit_id`.
 - **Delete** pending comments that are now obsolete (code reverted, file dropped from PR, or diff shrank to self-explanatory <30 lines without a selected screenshot).
 - **Add** pending comments only for newly uncovered files or non-trivial hunks.
