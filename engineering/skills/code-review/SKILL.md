@@ -103,11 +103,9 @@ If a PR link is supplied and actionable findings remain, show the review first a
 
 Add one comment per finding at the smallest relevant diff range, checking for changed code and duplicate pending comments. Leave findings that cannot be anchored in chat. Keep the review unsubmitted and report what was saved; do not fall back to published comments.
 
-Before saving, revisit the discussion for each finding and check the draft against the latest diff. Write for someone who has not read the chat. Keep the headings and fields below, expanding them as needed to preserve the substance of the discussion.
+Use the four fields below as a concise summary. Before saving, compare the draft with the discussion and the latest diff. If the summary loses context a reviewer needs, **append it below the four bullets** in the same comment. Omit the extra section when the summary stands on its own.
 
-- Place the final relevant code snippet in a language-tagged fenced block next to the evidence or suggested fix. Distinguish current behavior from proposed code.
-- Keep diagrams (including fenced `mermaid` blocks), tables, and step-by-step traces in their original form next to the point they explain.
-- Explain why the change is needed and why the proposed fix works. Include concrete examples, constraints, and tradeoffs that shaped the recommendation. Omit chat history, superseded drafts, and unsupported claims.
+Preserve relevant examples developed in chat in that section, even when the summary states their conclusion. For example, if a Mermaid diagram showed how two requests finish out of order, include the diagram below the bullets even if Evidence already mentions the race. Keep code snippets and Mermaid diagrams in language-tagged fences, tables as tables, and traces as steps. For prose, explain the key reasoning in your own words for someone who missed the discussion. Leave out superseded drafts and chat transcripts.
 
 Use the user's language, including `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
 
@@ -118,4 +116,8 @@ Use the user's language, including `AI Review` in every comment heading (for exa
 - **Evidence:** <observed behavior or code evidence, including the conditions that trigger the issue>
 - **Impact:** <concrete consequence and who or what is affected>
 - **Suggested fix:** <what to change and how it addresses the issue>
+
+#### <descriptive heading for the additional context, if needed>
+
+<relevant snippet, diagram, table, walkthrough, or explanation from the discussion>
 ```
