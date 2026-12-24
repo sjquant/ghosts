@@ -17,13 +17,14 @@ Before choosing or editing targets, inspect:
 
 ## 2. Scope and selection
 
-- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless a UI screenshot is needed, and skip routine version bumps or generated lockfile updates.
+- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless selected to host a screenshot, and skip routine version bumps or generated lockfile updates.
 - **Inline comments**: Add only on non-trivial changes where the diff alone does not make intent obvious—such as control-flow ordering, concurrency/race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip renames, formatting, boilerplate, and self-explanatory edits, and do not repeat the file summary.
-- **UI screenshots (when applicable)**: Decide from the diff and implementation (not just file type) whether a changed file alters rendered UI or user interaction (including stores, composables, APIs, or config with concrete visible effects). Cover every eligible changed file on that file itself rather than moving coverage to unchanged consumers; for shared components or logic, check all affected apps/screens and reuse captured screenshots where appropriate while explaining each file's own change. Skip browser and server work entirely if no files have meaningful visible UI changes.
+- **UI screenshots (when applicable)**: Decide from the diff and implementation (not just file type) whether a changed file alters rendered UI or user interaction (including stores, composables, APIs, or config with concrete visible effects). Check all affected apps/screens for shared components or logic. Skip browser and server work entirely if no files have meaningful visible UI changes.
 
 ## 3. UI observation and screenshot capture
 
-For every changed file that alters rendered UI or user interaction:
+For each distinct visible change across the PR:
+- **Choose one file-level comment**: Prefer the changed component that most directly renders the result. If that component is unchanged or absent, choose the changed file that best explains the visible behavior (e.g., a store or composable). Attach each screenshot or sequence only once, even if several files contribute. Apply the usual summary criteria to the other files and explain their contributions in text.
 - **Verify target code**: Confirm the preview or local server runs the PR's head/working code (via deployment SHA or local server). Start a server with established project commands if needed, without modifying app code, configuration, or lockfiles, and without resetting or stashing user work.
 - **Observe safely**: Use the available browser skill. Navigate through real menus and buttons using exact interface labels; do not bypass permissions/flags or trigger destructive or mutating actions (delete, payment, sharing, invitations)—use safe test data, cancel, or temporary isolated MSW mocks (removed after capture).
 - **Capture and annotate**: Capture the real browser viewport with navigation context and minimize personal data. Keep the original; use deterministic image postprocessing on a separate copy to add thin red rectangles around changed regions without altering the DOM. Inspect the annotated copy for readable text and accurate highlights, and upload that copy.
@@ -86,10 +87,11 @@ File-level comment example:
 GitHub allows only one `PENDING` review per user per PR—always reuse the existing pending review when one exists rather than creating a second one.
 
 When re-running on an updated PR, **audit every existing pending comment against the latest diff and current code**—never skip a file or comment solely because one already exists:
-- **Keep** pending comments whose table rows, bullets, symbols, line anchors, and attached screenshots still accurately match the current diff.
+- **Keep** pending comments whose table rows, bullets, symbols, line anchors, and attached screenshots still accurately match the current diff and follow the screenshot placement rule above.
+- **Remove duplicate screenshots** from other pending comments, keeping useful text. Reuse an accurate image URL in the selected comment. If a published self-comment already shows the same result, omit the duplicate from pending comments.
 - **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the summary table, rationale, or screenshot needs updating to match new commits.
 - **Delete and recreate** (`DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}`, then add to the pending review) when an inline comment's target line shifted (`position: null` or moved hunk), because `PATCH` cannot re-anchor `line` or `commit_id`.
-- **Delete** pending comments that are now obsolete (code reverted, file dropped from PR, or diff shrank to self-explanatory <30 lines without UI changes).
+- **Delete** pending comments that are now obsolete (code reverted, file dropped from PR, or diff shrank to self-explanatory <30 lines without a selected screenshot).
 - **Add** pending comments only for newly uncovered files or non-trivial hunks.
 - **Do not modify** published comments or other reviewers' comments; if your own published comments are now outdated, list them in the final report instead.
 
