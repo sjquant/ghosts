@@ -25,7 +25,7 @@ If any answer is yes or evidence is insufficient, investigate additional sources
 
 ## Output
 
-- Write clear Markdown in the user's language for a reader who has not seen the conversation.
+- Write clear Markdown for a reader who has not seen the conversation.
 - Lead with the answer and key reasons in a summary readable in one screen.
 - Group related findings under descriptive headings. Use tables for comparisons and compact diagrams when they clarify relationships.
 - Put direct citations near material claims and explain necessary terms.

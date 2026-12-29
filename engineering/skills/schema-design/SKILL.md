@@ -16,4 +16,4 @@ When schema decisions remain unclear from the context, interview the user using 
 - **Migration & compatibility**: safe rollout order when old application code and the new schema coexist (e.g., expand-and-contract).
 - **Minimalism**: include only tables, columns, and indexes needed now; reject speculative fields or premature partitioning.
 
-When every decision is settled, present the agreed schema using [templates/output.md](templates/output.md) (adapting to the codebase's native ORM/migration syntax, or plain SQL DDL if unset; include a relationship-only Mermaid `erDiagram` when 3 or more tables are involved, and order tables parent-to-child), then wait for the user's confirmation before implementing or writing migration files. Write in the user's language.
+When every decision is settled, present the agreed schema using [templates/output.md](templates/output.md) (adapting to the codebase's native ORM/migration syntax, or plain SQL DDL if unset; include a relationship-only Mermaid `erDiagram` when 3 or more tables are involved, and order tables parent-to-child), then wait for the user's confirmation before implementing or writing migration files.

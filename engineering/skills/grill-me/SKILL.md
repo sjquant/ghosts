@@ -49,7 +49,7 @@ The session is done when every branch within scope is resolved and nothing
 remains silently assumed. An empty frontier while research is pending is not
 completion. Do not act until the user confirms the shared understanding.
 
-Present the result using this template in the user's language. Replace
+Present the result using this template. Replace
 placeholders, repeat decision groups as needed, and omit constraints when none:
 
 ```md

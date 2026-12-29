@@ -4,7 +4,7 @@ description: Write a friendly, source-backed blog-style HTML article with embedd
 disable-model-invocation: true
 ---
 
-Teach any topic (engineering, science, economics, everyday concepts, or a PR/code diff) as a friendly, blog-style HTML article with embedded step-through visuals that make the core mechanics click. Write in the user's language and save to `/tmp/YYYY-MM-DD-teach-me-<slug>.html` (unless the user specifies another path).
+Teach any topic (engineering, science, economics, everyday concepts, or a PR/code diff) as a friendly, blog-style HTML article with embedded step-through visuals that make the core mechanics click. Save to `/tmp/YYYY-MM-DD-teach-me-<slug>.html` (unless the user specifies another path).
 
 ## 1. Ground in reliable sources
 

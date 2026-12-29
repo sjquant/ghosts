@@ -33,7 +33,7 @@ For each distinct visible change across the PR:
 
 ## 4. Comment format
 
-Write in the user's language. Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
+Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
 ### Shared layout
 

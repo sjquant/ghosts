@@ -4,7 +4,7 @@ description: Make a task deeper, not bigger, then rewrite the prompt. Use for /s
 disable-model-invocation: true
 ---
 
-Make this task deeper, not bigger. Write in the user's language. Before rewriting the prompt, do four things:
+Make this task deeper, not bigger. Before rewriting the prompt, do four things:
 
 1. Say what a top professional in this field would do here that the user isn't asking for.
 2. Name the rawest material they would start from instead of what has already been digested for the user.

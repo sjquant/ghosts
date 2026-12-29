@@ -68,7 +68,6 @@ Question blocks:
 After all agents respond and before synthesizing the final findings, triage every candidate point through this question: `Does this feedback identify a real, evidenced issue, or is it false, unsupported, duplicate, contradicted, out of scope, or counterproductive (adding unnecessary complexity)?` Judge the feedback itself, not only whether another agent made the same point. Do not omit any candidate point. Assign `P1` through `P5` for every real, evidenced issue—do not label a real issue `SKIP` merely because its priority is low or it is a nitpick; assign `P4` or `P5` instead. Assign `SKIP` only when the candidate is not a real issue to act on (false, unsupported, duplicate, contradicted, out of scope, or counterproductive). `SKIP` never means remove the item: every candidate must remain in `Findings` with its priority and the reason for that judgment.
 
 - Lead with the highest-impact verified failures. Group by the change the author can make. Include the regression test with the defect it would catch. Combine related cases that extend the same test, preserving each failing example and location. Keep independent fixes and SKIP decisions separate.
-- Write in the user's language.
 - Assess coverage independently of the number of findings. Revisit unexamined changes and missing cases in peer workflows. State what remains unverified and why.
 - If a GitHub URL is supplied, use a bare, commit-pinned `blob` permalink with the smallest relevant line range in each `Location`.
 - Otherwise, use repository-relative paths.
@@ -107,7 +106,7 @@ Use the four fields below as a concise summary. Before saving, compare the draft
 
 Preserve relevant examples developed in chat in that section, even when the summary states their conclusion. For example, if a Mermaid diagram showed how two requests finish out of order, include the diagram below the bullets even if Evidence already mentions the race. Keep code snippets and Mermaid diagrams in language-tagged fences, tables as tables, and traces as steps. For prose, explain the key reasoning in your own words for someone who missed the discussion. Leave out superseded drafts and chat transcripts.
 
-Use the user's language, including `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
+Localize `AI Review` in every comment heading (for example, `AI 리뷰` in Korean):
 
 ```markdown
 ### AI Review · <P1|P2|P3|P4|P5> · <title>

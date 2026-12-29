@@ -33,8 +33,7 @@ destination. Write once there is a resolved term to record. A single glossary
 can group terms by area and qualify names whose meaning varies by area.
 
 Follow an established document format when one exists. Otherwise use
-[templates/glossary.md](templates/glossary.md). Write in the user's language
-and preserve canonical names used by the project.
+[templates/glossary.md](templates/glossary.md). Preserve canonical names used by the project.
 
 - Keep each definition to one or two sentences explaining the concept and
   the boundary that distinguishes it from nearby concepts.

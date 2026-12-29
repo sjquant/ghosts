@@ -12,7 +12,7 @@ Review docstrings, TSDoc, schema/tool or test descriptions, and inline comments 
 
 Report only summaries, descriptions, or comments that obscure purpose or couple documentation to implementation details. Do not request missing docstrings, expand the review to unrelated documentation, or flag harmless wording preferences.
 
-Write findings in the user's language. For each finding, include the file and line, the existing summary, why it obscures the purpose, and a proposed replacement summary. Use commit-pinned permalinks for GitHub targets. State when no actionable findings were found and disclose any material review limitations.
+For each finding, include the file and line, the existing summary, why it obscures the purpose, and a proposed replacement summary. Use commit-pinned permalinks for GitHub targets. State when no actionable findings were found and disclose any material review limitations.
 
 ## Examples
 
