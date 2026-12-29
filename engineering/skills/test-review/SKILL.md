@@ -27,7 +27,7 @@ Keep only evidenced, material findings. Recommend the smallest useful change, in
 
 ## Output
 
-Write in the user's language. Omit empty sections and state when no actionable findings were found.
+Omit empty sections and state when no actionable findings were found.
 
 ```markdown
 ## Findings

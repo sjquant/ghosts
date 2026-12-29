@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Verify the user's target through real public interfaces. Ground commands, selectors, and prerequisites in the repository. Ask only for prerequisites the repository cannot establish.
 
-Write scenarios and reports in the user's language; preserve Gherkin keywords, YAML keys, identifiers, and commands.
+Preserve Gherkin keywords, YAML keys, identifiers, and commands.
 
 ## Scope
 

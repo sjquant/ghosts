@@ -26,7 +26,7 @@ For each milestone, lead with its intended observable outcome and scope; for int
 
 ## Output
 
-After confirmation, use this template in the user's language. Group milestones under execution tracks (omit extra track headings when there is only one track), explaining each milestone in 2–3 plain-language bullets. Use the same IDs throughout; replace sample nodes and edges with actual milestones and dependencies.
+After confirmation, use this template. Group milestones under execution tracks (omit extra track headings when there is only one track), explaining each milestone in 2–3 plain-language bullets. Use the same IDs throughout; replace sample nodes and edges with actual milestones and dependencies.
 
 ````markdown
 ## Intended outcome

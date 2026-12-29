@@ -4,7 +4,7 @@ description: Teach the expert words for what the user is building, borrow words 
 disable-model-invocation: true
 ---
 
-Teach the user the expert words for what they are building. Start from their own files, code and description, not a summary. Write in the user's language, keeping accurate English terms of art alongside explanations when helpful.
+Teach the user the expert words for what they are building. Start from their own files, code and description, not a summary. Keep accurate English terms of art alongside explanations when helpful.
 
 If their description could name more than one problem, first list the two or three problems it could be, each with the one term that names it and the sign that would tell it apart from the others. Then teach the words for the most likely one and say why you picked it.
 

@@ -4,7 +4,7 @@ description: Build a source-backed learning syllabus for a book, course, or topi
 disable-model-invocation: true
 ---
 
-Build a structured, source-backed learning syllabus for a book, technology, or domain in the user's language.
+Build a structured, source-backed learning syllabus for a book, technology, or domain.
 
 ## 1. Ground in authoritative sources
 

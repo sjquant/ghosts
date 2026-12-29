@@ -4,7 +4,7 @@ description: Teach a topic or build prerequisite knowledge for reviewing a pull 
 disable-model-invocation: true
 ---
 
-Create a presentation in the user's language. Each advance reveals one meaningful change. The audience can follow the whole lesson with Space alone, without scrolling, running a simulation, or hearing a presenter. For a scrolling article with embedded exercises, use `ghosts:teach-me` instead.
+Create a presentation where each advance reveals one meaningful change. The audience can follow the whole lesson with Space alone, without scrolling, running a simulation, or hearing a presenter. For a scrolling article with embedded exercises, use `ghosts:teach-me` instead.
 
 ## Find the lesson
 

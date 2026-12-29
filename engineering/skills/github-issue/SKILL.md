@@ -5,7 +5,7 @@ description: Use when the user asks to create or update GitHub issues, including
 
 Use the `gh` CLI. Resolve each issue's target repository from the request and task scope, using the current checkout when appropriate. Write from the user's request and relevant context. Keep unresolved choices as proposals or open questions rather than inventing agreement.
 
-Search the target repositories for existing issues before creating duplicates. Before updating, read the issue and its relationships; preserve unrelated content. Follow each target repository's relevant issue template or issue form when present, preserving required fields. Otherwise use the body below. Write in the user's language for someone who has not seen the conversation, using a concrete, problem-focused title and brief, grouped Markdown.
+Search the target repositories for existing issues before creating duplicates. Before updating, read the issue and its relationships; preserve unrelated content. Follow each target repository's relevant issue template or issue form when present, preserving required fields. Otherwise use the body below. Write for someone who has not seen the conversation, using a concrete, problem-focused title and brief, grouped Markdown.
 
 ```markdown
 ## Problem

@@ -37,7 +37,7 @@ if it uses sequential numbers, take the highest existing number plus one.
 Do not renumber records or overwrite an unrelated file.
 
 Follow an established document format when one exists. Otherwise use
-[templates/adr.md](templates/adr.md). Write in the user's language. A title
+[templates/adr.md](templates/adr.md). A title
 and one short paragraph are sufficient when they explain:
 
 - the situation or constraint that required a choice;

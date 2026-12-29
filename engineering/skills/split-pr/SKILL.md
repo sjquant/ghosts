@@ -12,7 +12,7 @@ Inspect the completed branch's full diff against its base branch, its commits, a
 - **Fallback (interface-first outside-in)**: When vertical slicing does not fit cleanly, put the public contract, entry point, and internal port/interface (with a minimal stub or feature-flagged wiring) in PR #1, then replace the stub in subsequent core-logic and infrastructure PRs.
 - **Target size**: Aim for roughly `~1,000 LOC` per PR (excluding generated/lock files) as a soft guideline—unless the user specifies another target—and prefer coherent, reviewable boundaries over hitting an exact line count.
 
-Present the proposed stack in the user's language (ordered PR titles, scope and files per layer, and whether an existing open PR will be reused as PR #1). Wait for confirmation before rewriting git history or opening PRs.
+Present the proposed stack (ordered PR titles, scope and files per layer, and whether an existing open PR will be reused as PR #1). Wait for confirmation before rewriting git history or opening PRs.
 
 ## 2. Reconstruct and verify
 
@@ -31,4 +31,4 @@ Run `gh stack submit --auto` to publish stack relationships, then verify PR base
 
 ## Output
 
-Report in the user's language: the stack order with PR links, per-layer check results, final diff equivalence status, and the backup ref name for cleanup.
+Report the stack order with PR links, per-layer check results, final diff equivalence status, and the backup ref name for cleanup.
