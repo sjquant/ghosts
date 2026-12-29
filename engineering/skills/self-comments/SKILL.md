@@ -35,36 +35,46 @@ For each distinct visible change across the PR:
 
 Use plain, everyday language that a reader without prior task context can follow—briefly clarify unfamiliar tables, models, or concepts.
 
-### Shared layout
+### Headings and screenshots
 
-- **Heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol (including file-level comments). Leave a blank line after the heading.
-- **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the heading, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
+- **Inline heading**: `### <concise purpose> (\`<symbol>\`)` — omit the symbol if there is no single symbol. Leave a blank line after the heading.
+- **Screenshots (UI file-level comments, when captured)**: Place the screenshot (or labeled Before/After pair) right below the opening role sentence, or place numbered screenshots under their corresponding steps when showing a multi-step flow. Add a brief `- **경로**` / `**Navigation**` line (`메뉴 → 버튼`) or numbered user-visible steps only when needed to explain how users reach and see the change.
 
 ### File-level comments
 
-After the heading and any screenshots, open with a short paragraph explaining what this file does, what prompted the change, and how behavior or responsibilities shift. Choose depth per file based on the size of the meaningful change and how much reasoning it takes to understand. A large mechanical migration may need little explanation, while a small change in failure ordering may need a walkthrough.
+Start directly with a sentence that **bolds the concrete responsibility** of this file in the affected workflow. In a broad utility or a test file, focus on the changed helper or behavior under test. Skip a separate title and fixed labels like “Role / Why / Changes”.
 
-- **One focused change**: A few sentences may be enough. Keep the omission rules in section 2.
-- **Several related changes**: Use a table with columns suited to the comparison (e.g., method / change / responsibility). Explain the important distinction or consequence in prose around the table, without repeating each row.
-- **Substantial redesign or policy change**: Organize the explanation under descriptive, optionally numbered subheadings. Follow the questions a reviewer would ask. Show a representative caller before and after in fenced code blocks when usage changes. For subtle ordering or failure handling, walk through a concrete scenario or use a Mermaid diagram. Show related callers only where they clarify this file’s responsibilities.
+Explain the change from the caller’s perspective in natural prose. Show who relies on this code and when, what problem or requirement prompted the edit, and how this file addresses it. When several files interact, distinguish their responsibilities so each comment explains why its own file changed.
 
-Choose only the sections and examples that help explain this diff. Ground snippets and claims in the base and head code. Put the rationale beside the decision it explains.
+- When the change hinges on how an API is called, show a short fenced usage snippet with the triggering options or inputs. Preserve conditions that make the example true.
+- When comparing multiple inputs or responsibilities, prefer a compact table over listing cases in prose. Explain the consequence without repeating rows. For complex flows use descriptive subheadings or a diagram where useful. A small supporting edit may need just two sentences.
+- Put constraints beside the decision they explain. Verify callers, examples and outcomes against the base and head code and PR context. If motivation is unclear, describe the observable need without guessing.
 
-File-level comment example (several related changes):
+Before adding or keeping a comment, check that a reviewer can tell what this file contributes, why it changed and what changes for its callers. Revise even an accurate diff summary if it misses that context.
 
-```markdown
-### 역할 변경 시 인증 캐시를 처리하는 시점
+File-level comment example:
 
-기존에는 역할을 변경한 뒤에 인증 캐시를 무효화했습니다. 이때 캐시 갱신이 늦어지면 삭제한 역할로 계속 접근할 수 있었습니다. 이제 권한이 줄어드는 경우에는 DB를 변경하기 전에 캐시부터 차단합니다.
+````markdown
+**결제 시작부터 완료 화면을 닫을 때까지 진입 정보를 관리하는 composable**입니다.
 
-| 작업 | 캐시 처리 | Redis 장애 시 |
-| --- | --- | --- |
-| 역할 추가·만료일 연장 | 커밋 후 무효화 | 변경 허용 |
-| 역할 삭제·만료일 단축 | 커밋 전 차단 | 변경 거부 |
-| 만료일 동일 | 생략 | 영향 없음 |
+두 곳에서 사용합니다.
 
-예를 들어 만료일을 내일에서 오늘로 앞당길 때 캐시 차단에 실패하면 변경도 중단합니다. 반대로 만료일을 연장할 때는 캐시에 이전 만료일이 남아도 사용자가 새 권한을 늦게 받는 데 그치므로 변경을 허용합니다.
+- 데스크톱 `PaymentStoreSlideLayout.vue`
+- 모바일 `SubscriptionUpgradeSlideLayout.vue`
+
+```ts
+const { rememberPayment, beginClose } = useMembershipReturn();
 ```
+
+| 함수 | 역할 |
+| --- | --- |
+| `rememberPayment` | 결제 시작 시 사용자, 상품, 진입 기능을 기억 |
+| `beginClose` | 중복 닫기를 방지하고 결제 결과를 검증해 복귀 목적지를 반환 |
+
+공통 `payment.ts`가 **어떤 주문에 복귀를 허용할지** 판단한다면, 이 composable은 **언제 기록하고 언제 사용할지** 관리합니다.
+
+모바일 일반 결제는 외부 페이지로 이동하면서 컴포넌트가 사라질 수 있어 진입 정보를 `sessionStorage`에도 저장합니다.
+````
 
 ### Inline comments
 
@@ -98,7 +108,7 @@ Inline comment example:
 GitHub allows only one `PENDING` review per user per PR—always reuse the existing pending review when one exists rather than creating a second one.
 
 When re-running on an updated PR, **audit every existing pending comment against the latest diff and current code**—never skip a file or comment solely because one already exists:
-- **Keep** pending comments whose explanations, examples, tables, symbols, line anchors, and attached screenshots still accurately match the current diff and follow the screenshot placement rule above.
+- **Keep** pending comments whose explanations, examples, tables, symbols, line anchors, and attached screenshots still accurately match the current diff and meet the applicable section 4 requirements, including file context and screenshot placement.
 - **Remove duplicate screenshots** from other pending comments, keeping useful text. Reuse an accurate image URL in the selected comment. If a published self-comment already shows the same result, omit the duplicate from pending comments.
 - **Update in place** (`PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}`) when the anchored file/line is still valid, but the explanation, example, table, rationale, or screenshot needs updating to match new commits.
 - **Delete and recreate** (`DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}`, then add to the pending review) when an inline comment's target line shifted (`position: null` or moved hunk), because `PATCH` cannot re-anchor `line` or `commit_id`.
