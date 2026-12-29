@@ -49,6 +49,11 @@ The session is done when every branch within scope is resolved and nothing
 remains silently assumed. An empty frontier while research is pending is not
 completion. Do not act until the user confirms the shared understanding.
 
+When a rule is easy to misapply, add one short example beside the decision
+showing the input or sequence of events and the expected result. Choose a
+boundary or ordering that exposes a plausible mistake. Use only agreed
+behavior. Skip examples that merely repeat the decision.
+
 Present the result using this template. Replace
 placeholders, repeat decision groups as needed, and omit constraints when none:
 

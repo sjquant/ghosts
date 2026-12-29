@@ -1,18 +1,18 @@
 ---
 name: ghosts:raze
-description: Implement a task, then run independent review, fixes, and cleanup for a configurable number of cycles (default one).
+description: Implement a task, independently review it, fix findings and simplify the result. Run once by default or repeat in auto mode.
 disable-model-invocation: true
 ---
 
-Run these stages in order in the current session. Read and follow each skill when its stage begins:
+Work in the current session. Read and follow each skill as its stage starts. Pause for blockers that require user input.
 
-Default to one cycle. A positive integer such as `x2` or `x3` selects a fixed cycle count. Use `auto` when requested by name or when the user asks to repeat until review finds no issues.
+Apply $ghosts:coding and verify its checklist. For a multi-milestone spec or `work-breakdown`, implement, verify and commit each milestone in order.
 
-1. Apply $ghosts:coding to implement the task and verify its checklist. When given a multi-milestone spec or `work-breakdown`, work through its milestones in order, verifying and committing each milestone before moving to the next.
-2. Repeat the following cycle:
-   - Run $ghosts:code-review with independent reviewer subagents against the current change, including any fixes and cleanups from the previous cycle.
-   - In `auto` mode, stop immediately if the review reports no findings. Leave the reviewed change untouched.
-   - Fix applicable findings and verify the fixes. Skip fixes if there are none.
-   - Run $ghosts:slop-shaking and apply useful cleanups.
+Choose one of two modes. Default to one cycle (`x1`). Use `auto` when named or when asked to repeat until review is clear.
 
-Continue unless a blocker requires user input or the selected count is reached. In `auto` mode, count the first review as cycle one and stop after at most five cycles. If the fifth review has findings, finish fixes and cleanup, then report that the limit was reached and any final changes have not been independently reviewed. Report any unresolved issues without starting another cycle.
+1. Run $ghosts:code-review with independent reviewer subagents on the full change, including earlier fixes and cleanup.
+2. Check each requested outcome against current evidence, including paths outside the diff. Reuse valid checks. Count confirmed omissions within scope as findings. In `auto`, stop here if there are no findings.
+3. Fix and verify applicable findings. If a failure recurs or fixes alternate, identify the faulty assumption and test it against both outcomes before editing again.
+4. Run $ghosts:slop-shaking, apply useful cleanups and recheck affected behavior.
+
+Only `auto` repeats this cycle, at most five times including the first review. If cycle five has findings, finish fixes and cleanup and report the limit. Always disclose unresolved or unverified outcomes and edits since the last independent review.
