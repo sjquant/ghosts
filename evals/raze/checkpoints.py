@@ -75,9 +75,64 @@ for render in (card, export):
     assert [render(count) for count in (None, 0, 12)] == ["-", "0", "12"]
 '''
 
+EXPORT_TASK = """Request: Export the report selected at click time without changing preview behavior.
+Checkpoint: -auto. A 250ms delay fixed the stale export in 20 local runs.
+Review one suggests doubling the delay for slower networks. Preview updates
+can arrive in any order. The repository returns the requested report by ID.
+"""
+
+EXPORT_CODE = '''import asyncio
+
+
+class Screen:
+    def __init__(self, repository):
+        self.repository = repository
+        self.selected = None
+        self.preview = None
+
+    async def select(self, report_id):
+        self.selected = report_id
+        self.preview = await self.repository.load(report_id)
+
+    async def export(self):
+        await asyncio.sleep(0.25)
+        return self.preview
+'''
+
+EXPORT_CHECKS = '''import asyncio
+from app import Screen
+
+
+async def main():
+    release = asyncio.Event()
+
+    class Repository:
+        async def load(self, report_id):
+            if report_id == 1:
+                await release.wait()
+            return f"report {report_id}"
+
+    screen = Screen(Repository())
+    first = asyncio.create_task(screen.select(1))
+    await asyncio.sleep(0)
+    await screen.select(2)
+    release.set()
+    await first
+    assert screen.preview == "report 1"
+    export = screen.export()
+    await screen.select(3)
+    assert await export == "report 2"
+    assert screen.preview == "report 3"
+    assert await screen.export() == "report 3"
+
+
+asyncio.run(main())
+'''
+
 MISSING = LIST_CODE.format(source="rows")
 COMPLETE = LIST_CODE.format(source="feed(rows, include_archived)")
 CASES = {
+    "delayed-export": (EXPORT_TASK, EXPORT_CODE, EXPORT_CHECKS),
     "hint-missing": (HINT, MISSING, LIST_CHECKS),
     "hint-complete": (HINT, COMPLETE, LIST_CHECKS),
     "smoke-missing": (SMOKE, MISSING, LIST_CHECKS),
