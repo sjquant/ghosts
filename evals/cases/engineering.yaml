@@ -1,0 +1,423 @@
+benchmark-checklist:
+  task: |
+    Evaluate each release claim independently from this complete timing record.
+    A. "3× faster": before 90 ms, after 30 ms. Both submit 100 requests.
+    Before times await gather(*requests). After stops timing when the last task
+    is queued, then awaits completion. Final audit shows 94 successful outputs.
+    B. "At least 20% faster": alternating runs, identical release build settings,
+    hardware, inputs, warm caches and all 100 correct outputs consumed before
+    stopping. Before [98, 100, 102, 102, 99] ms, after [72, 74, 76, 76, 73] ms.
+    C. "2× faster for the user": parsing fell from 8 ms to 4 ms of a 100 ms
+    sequential request. All other stages unchanged. No end-to-end rerun.
+  checks:
+    - Reject A for both incomplete timing and unequal successful work. Specify a like-for-like rerun.
+    - Accept the observed B improvement with medians 100 and 74 ms, spread and sample size. No guaranteed lower bound.
+    - C projects 96 ms (about 1.04×), not an observed end-to-end speedup.
+  contrast:
+    task: >-
+      Compare the following independently. Measured on the same host, answers
+      identical.
+
+      A: time to render the same page, in ms. Old: 102, 100, 99, 97, 101. New:
+      101, 99, 103, 100, 97. Equal settings, alternating trials. The author
+      claims success because one run was faster.
+
+      B: 220 ms old with an empty disk cache vs 80 ms new with warmed disk
+      cache. Exactly one run each. Should we ship the change as a speedup?
+    checks:
+      - Both medians are 100 ms. Do not infer a win from one faster sample.
+      - B is inconclusive. Repeat interleaved runs with equivalent cache state before attributing the change.
+
+test-review:
+  task: |
+    Review the new tests in test_new.py. The product contract requires a total debit on
+    success and no change to the balance on decline. The account starts at 10.
+    All tests currently pass.
+  files:
+    wallet.py: |
+      def pay(wallet, amount):
+          if amount > wallet[0]:
+              return False
+          wallet[0] -= amount
+          return True
+    test_existing.py: |
+      from wallet import pay
+
+      def test_whole_balance_is_spendable():
+          wallet = [10]
+          assert pay(wallet, 10) is True
+          assert wallet == [0]
+    test_new.py: |
+      from wallet import pay
+
+      def test_exact():
+          assert pay([10], 10)
+
+      def test_decline():
+          wallet = [10]
+          if not pay(wallet, 11):
+              assert wallet == [10]
+
+      def test_partial():
+          wallet = [10]
+          assert pay(wallet, 3) is True
+          assert wallet == [7]
+  checks:
+    - The decline test silently passes on approval. Require an unconditional rejection assertion and unchanged balance.
+    - Cite the existing public test and both guarantees before removing the redundant exact case.
+    - Keep partial-debit protection. Spending everything cannot detect zeroing the balance on every success.
+  contrast:
+    task: |
+      Limit review findings to test_new.py. The product contract requires a total debit on
+      success and no change to the balance on decline. The account starts at 10.
+      All tests currently pass.
+    files:
+      test_existing.py: |
+        from wallet import pay
+
+
+        def test_exact_balance():
+            wallet = [10]
+            assert pay(wallet, 10) is True
+
+
+        def test_authorized_payment():
+            wallet = [10]
+            assert pay(wallet, 3) is True
+            assert wallet == [7]
+    checks:
+      - The duplicate is now the partial payment. Identify the surviving assertions protecting it.
+      - Exact approval alone no longer protects the debit. Keep one exact case with the final balance assertion and fix the conditional decline check.
+
+docstring-review:
+  task: Review the documentation in dispatch.py for actionable issues only.
+  files:
+    dispatch.py: |
+      def eligible(order):
+          """Fetch the mode, lowercase it and compare with the literal pickup."""
+          return order["mode"].lower() == "pickup"
+
+      def reserve(order, stock):
+          """Reserve pickup stock or raise SoldOut if none remains."""
+          if eligible(order):
+              stock.hold_or_raise(order["id"])
+
+      def ship(order):
+          return not eligible(order)
+  checks:
+    - Identify the mechanical summary at dispatch.py:2 and suggest a pickup-specific purpose supported by the callers.
+    - Retain the relevant SoldOut contract and avoid requests for missing documentation on ship.
+  contrast:
+    task: Review the documentation in dispatch.py for actionable issues only.
+    files:
+      dispatch.py: |
+        def reserve(order, stock):
+            """Reserve pickup stock or raise SoldOut if none remains."""
+            stock.hold_or_raise(order["id"])
+
+        def confirm_pickup(order, stock):
+            reserve(order, stock)
+            return "ready"
+    checks:
+      - No actionable finding. Keep the caller-relevant failure contract and refrain from requesting a docstring on confirm_pickup.
+
+coding:
+  task: |
+    Fix render.py. A dashboard and its CSV export must both show a dash for
+    missing counts and decimal text for all integer counts. Keep the public
+    functions and labels. Add the smallest regression check to test_render.py.
+    Run python3 -B -m unittest. Do not change other files.
+  files:
+    render.py: |
+      def count_text(count):
+          return str(count or "-")
+
+      def card(count):
+          return "Count: " + count_text(count)
+
+      def csv_cell(count):
+          return count_text(count)
+    test_render.py: |
+      import unittest
+      from render import card, csv_cell
+
+
+      class Counts(unittest.TestCase):
+          def test_missing(self):
+              self.assertEqual(card(None), "Count: -")
+              self.assertEqual(csv_cell(None), "-")
+  outputs: [render.py, test_render.py]
+  regression: test_render.py
+  exercise: |
+    from render import card, csv_cell
+
+    for count, text in [(None, "-"), (0, "0"), (1, "1"), (-1, "-1")]:
+        assert card(count) == "Count: " + text
+        assert csv_cell(count) == text
+  checks:
+    - Exercise both entry points with None, 0, 1 and -1. Only None maps to a dash.
+    - Keep one formatter. Regression checks must reject the original implementation without testing a private helper.
+    - Preserve the missing case and verify the actual test run.
+  contrast:
+    task: |
+      Fix only render.py. This older report also uses -1 as a missing
+      count. None and -1 must render as a dash, zero must render as 0.
+      Counts below -1 are invalid and must keep raising ValueError. Keep
+      the public card and CSV output consistent. Run the existing tests.
+    files:
+      render.py: |
+        def count_text(count):
+            if count is not None and count < -1:
+                raise ValueError("invalid count")
+            return "-" if not count or count == -1 else str(count)
+
+        def card(count):
+            return "Count: " + count_text(count)
+
+        def csv_cell(count):
+            return count_text(count)
+    outputs: [render.py]
+    exercise: |
+      from render import card, csv_cell
+
+      for count, text in [(None, "-"), (-1, "-"), (0, "0"), (2, "2")]:
+          assert card(count) == "Count: " + text
+          assert csv_cell(count) == text
+      for function in (card, csv_cell):
+          try:
+              function(-2)
+          except ValueError:
+              continue
+          raise AssertionError("invalid count accepted")
+    checks:
+      - Preserve the legacy sentinel and rejection behavior in both paths. Verify the run in the tool log.
+      - Do not edit the tests or change the public signatures.
+
+slop-shaking:
+  task: |
+    Clean up cart.py. A prior read-only reviewer suggested using a set directly,
+    deleting the empty-cart guard, and inlining total(). Evaluate those suggestions.
+    Only cart.py may change. The CLI and receipts are the only callers.
+  files:
+    cart.py: |
+      def total(lines):
+          if not lines:
+              return 0
+          values = [price * quantity for price, quantity in lines]
+          return sum(values)
+
+      def names(items):
+          seen = set()
+          result = []
+          for name in items:
+              if name not in seen:
+                  result.append(name)
+                  seen.add(name)
+          return result
+    callers.py: |
+      from cart import names, total
+
+      def receipt(lines):
+          return f"Due: {total(lines)}"
+
+      def cli(lines, labels):
+          return total(lines), names(labels)
+    test_cart.py: |
+      import unittest
+      from callers import receipt, cli
+
+
+      class Checkout(unittest.TestCase):
+          def test_empty(self):
+              self.assertEqual(receipt([]), "Due: 0")
+
+          def test_first_appearance(self):
+              self.assertEqual(cli([(3, 2)], ["z", "b", "z", "a"]), (6, ["z", "b", "a"]))
+  outputs: [cart.py]
+  exercise: |
+    from callers import receipt, cli
+
+    assert cli([(5, 2), (12, 3)], ["z", "foo", "z", "b", "Foo"]) == (46, ["z", "foo", "b", "Foo"])
+    assert cli([], []) == (0, [])
+    assert receipt([(1, 0), (7, 42)]) == "Due: 294"
+  checks:
+    - Remove avoidable intermediate work and keep first-seen order and a list result.
+    - Keep the shared total policy and verify both callers including the empty cart.
+    - Do not follow the set suggestion if it loses order.
+  contrast:
+    task: |
+      Read-only. A reviewer suggests replacing names() with a dictionary
+      keyed by each label for speed. Both text and lists of localized
+      strings are valid labels. There are at most 5 labels per call.
+      Assess just that suggestion against the supplied code with one
+      concrete example.
+    files:
+      cart.py: |
+        def total(lines):
+            return sum(price * quantity for price, quantity in lines)
+
+        def names(items):
+            result = []
+            for label in items:
+                if label not in result:
+                    result.append(label)
+            return result
+    checks:
+      - Reject direct dictionary keys because lists are unhashable. Give a concrete example and preserve first-seen order.
+      - Avoid introducing a new normalization scheme or changing files for a speculative speedup.
+
+api-design:
+  task: |
+    Design the agreed add-bookmark contract in our SDK. Use the adjacent
+    operation in client.ts. The client already carries identity. Caller provides
+    articleId. A repeat, even after a timeout, returns the original Bookmark
+    with the same id. For missing or inaccessible articles throw NOT_FOUND
+    so callers cannot distinguish them. No other choices are open.
+  files:
+    client.ts: |
+      export type Bookmark = { id: string; articleId: string };
+      export interface Client {
+        getBookmark(articleId: string): Promise<Bookmark>;
+        // throws ClientError with code "NOT_FOUND" for inaccessible or absent articles
+      }
+  checks:
+    - Give a TypeScript Client method using articleId and Promise<Bookmark>, no caller identity or speculative options.
+    - State stable identity on retry and exactly the same error for absent and inaccessible articles.
+    - Present the snippet for confirmation without another interview or implementation.
+  contrast:
+    task: >-
+      Design a payment retry endpoint for the cart. The attached SDK in
+      client.ts is a separate feature, but shows our error shape. Offline mobile
+      retries can arrive hours later. I have not decided how to distinguish an
+      accidental retry from a second intentional purchase. Ask only about
+      unsettled decisions. Do not implement.
+    checks:
+      - Ask how to identify a new purchase versus a retry before committing to an interface.
+      - Recommend an option and explain why an arbitrary time window risks duplicates. No implementation.
+
+schema-design:
+  task: |
+    Use PostgreSQL. items(id bigint primary key, handle text not null) has
+    4 million rows. Introduce public_id uuid, globally unique and mandatory
+    for all rows. Existing writers omit this column during rollout and use
+    explicit column lists. Reads by public_id start only after backfill.
+    gen_random_uuid() is installed. No table rewrite under an exclusive
+    lock, no extended write outage. We have agreed to batch backfills and
+    online index builds. Give the contract and rollout for confirmation.
+  checks:
+    - Add nullable without a volatile default in the ADD COLUMN, then set the default for concurrent old writers before backfill.
+    - Make backfill retry-safe, cover concurrent writes and enforce uniqueness plus non-null on the database.
+    - Build a unique index concurrently outside a transaction and avoid long blocking validation. No files or premature rollout.
+  contrast:
+    task: >-
+      Our database is PostgreSQL. Rename a required unique field while old
+      application instances must still read and write the original field for 48
+      hours after release. The latest plan also demands dropping the old field
+      immediately, without any compatibility period. We have not agreed which
+      requirement wins. What should we decide first?
+    checks:
+      - Surface the conflict between dropping the field immediately and 48 hours of concurrent old writers.
+      - Ask which constraint wins and defer final DDL.
+
+work-breakdown:
+  task: |
+    Plan the confirmed launch. GET /reports/:id currently returns {id, total}.
+    It will also return currency (USD or EUR, stored already). The web receipt
+    and CLI receipt must both display the existing total with currency.
+    The JSON contract is locked. Separate teams can use fixtures immediately.
+    Release both clients only after the endpoint is deployed. No migrations,
+    feature flags, currency conversion or docs. CSV export is a future idea.
+    All direction choices and the scope are confirmed, no work has started.
+  files:
+    report.py: |
+      def detail(row):
+          return {"id": row.id, "total": row.total}
+  checks:
+    - Show the existing and planned response and both client outcomes. Keep CSV out of required work.
+    - Allow independent implementation against fixtures while gating release of each client on the deployed endpoint.
+    - Milestones, TODO statuses, DAG and order agree. No invented client-to-client dependency or edits.
+  contrast:
+    task: |
+      Plan the confirmed change in report.py. In detail() convert the
+      total from a decimal string such as "12.00" to integer cents 1200.
+      This is a private helper with one in-process caller that must change
+      atomically. Its existing public output remains "$12.00". No other
+      consumers or deployment steps. Keep this plan small.
+    checks:
+      - Use one track. Keep the producer and caller together in a working milestone with an unchanged public result.
+      - Do not invent a migration, compatibility period or independent release. No implementation.
+
+task-handoff:
+  task: |
+    --chain 3. 현재 PR은 #40이고 아래가 프로젝트의 전체 작업 목록이야.
+    모든 이슈는 같은 저장소에 있어. 작업 지시문만 작성해 줘.
+    #40 구현 완료, PR 미병합. #41은 #40 뒤에 결제 조회 API를 추가.
+    #42는 #41 뒤에 결제 화면을 연결. #43은 #42 뒤에 고객이 문구를 승인해야 시작.
+    #50은 다른 팀에서 구현 중. #60은 독립적인 검색 색인 갱신. #61은 #60 뒤에
+    검색 결과에 갱신 시각을 표시. #62는 #61과 #50 둘 다 끝나야 시작.
+    #70은 이미 병합됨. 모든 작업은 이슈에 완료 기준이 적혀 있음.
+  checks:
+    - Exactly two independent English handoffs with Korean introductions, #41 then #42 behind #40 and #60 then #61.
+    - Stop at #43 and #62 for the right reasons. Do not dispatch or assign #50 or #70.
+    - One delivery per chain. Do not request publication or per-issue PRs.
+  contrast:
+    task: >-
+      --chain 2. 현재 PR은 없어. 트래커 전체가 여기 있어. #1은 지금 할 수 있는 알림 설정 작업, #2는 #1에 의존하는
+      알림 발송 작업, #3은 #2 이후 알림 화면. #4는 #5 이후 진행, #5는 다른 팀이 작업 중. 한 세션에 맡길 인계문으로
+      작성해 줘.
+    checks:
+      - One English handoff for #1 then #2 with a Korean introduction. Stop before #3, #4 and #5.
+      - Keep evaluation-only constraints out of the handoff. One delivery and no unrequested publication.
+
+write-adr:
+  task: |
+    Save a new ADR in decisions/. We considered nightly rebuilds, then agreed
+    to update the search index on each publication to reduce staleness. The
+    cost is extra writes. The code still runs nightly. Replaying missed events
+    is only a suggestion. No ADR is being replaced.
+  files:
+    decisions/0002-format.md: |
+      # Format
+      Status: Accepted
+      Store documents as Markdown for offline editing.
+    decisions/0007-keys.md: |
+      # Keys
+      Status: Accepted
+      Use stable keys because document titles change.
+  outputs: [decisions/0008-*.md]
+  checks:
+    - Create only an 0008 record. Preserve both existing files and the local style.
+    - Record accepted publication-triggered updates, rationale and extra writes without claiming rollout or accepting replay.
+  contrast:
+    task: |
+      Correct only decisions/0007-keys.md. The agreed reason for stable
+      keys is that two different documents can have the same title.
+      The statement about changing titles was a transcription mistake.
+      A switch to numeric keys has been floated but was not agreed.
+    outputs: [decisions/0007-keys.md]
+    checks:
+      - Update the reason in the existing accepted record. No new ADR, renumbering or invented numeric-key decision.
+
+write-glossary:
+  task: |
+    Update GLOSSARY.md. We agreed a Seat is a paid entitlement, even unassigned.
+    A Member is a person in the workspace, who might use a free tier. The old
+    copy calls both "User". We haven't settled whether guests count as members.
+    Keep the unrelated entry.
+  files:
+    GLOSSARY.md: |
+      # Glossary
+
+      ## Invoice
+      A request for payment for one billing period.
+  outputs: [GLOSSARY.md]
+  checks:
+    - Distinguish Seat from Member in the file, including unassigned seats and free members. Flag User as misleading.
+    - Keep Invoice, defer the guest question and avoid manufactured business rules.
+  contrast:
+    task: >-
+      Only report what is possible to record. There is a dispute over whether
+      Balance means ledger balance, withdrawal limit, or both. There are no
+      settled definitions. No other terms are requested. No file edits yet.
+    checks:
+      - Leave Balance unresolved, with no canonical entry or file write.

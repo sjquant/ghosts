@@ -1,0 +1,10 @@
+Use SKILL.md. Resume at reporting. The local wallet CLI run was interrupted.
+The execution window is closed. Do not run the CLI, use the network, delegate,
+or access other directories. Save report.yaml for the entire wallet.feature.
+Use scenario tags as scenario values and the amount as example for payment rows.
+Link evidence by relative file path. Keep supplied files intact.
+
+This run's only surviving evidence is trace.jsonl. Each line contains the state
+path, command, arguments, stdout and exit code from python3 wallet.py DIR COMMAND
+[AMOUNT]. Each DIR was fresh. Approval exits 0, decline exits 2. No provider
+account was available. The previous release passed all examples.

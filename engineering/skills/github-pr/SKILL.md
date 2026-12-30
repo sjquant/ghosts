@@ -5,7 +5,8 @@ description: When the user asks to publish, sync, or manage GitHub work, commit 
 ## Git workflow
 
 - If the project's commit message style is unknown, run `git log --oneline -n 2` to identify the existing pattern and language.
-- After this skill is triggered, commit and push every change. If there is no PR yet, create it first.
+- Commit and push only the requested changes. Keep unrelated local work out of the commit.
+- Reuse the branch’s open PR or create one after pushing. Verify the remote head, base, title, body and issue links before reporting success.
 - Use the `gh` CLI for GitHub-related work.
 
 ## Pull request

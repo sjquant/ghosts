@@ -14,10 +14,19 @@ With `--chain` (default cap 5 tasks per chain; `--chain K` overrides it) or when
 
 If all tracked tasks are complete, report that. If no tasks are immediately ready, check whether unmerged PRs unblock follow-up tasks when stacked: if so, list those PRs and candidate tasks and ask the user whether to generate stacked handoffs behind them; otherwise report the blockers instead of creating handoffs.
 
-Precede each code block with a 1-line summary in the user's language so the user can tell what each task or chain is without looking up the issue number. Prefer Markdown with bullets inside each code block. Follow ISO 24495-1:2023 Plain Language principles so the recipient can find, understand, and use the information they need. Use direct sentences, explicit actions, and consistent terms. Omit rhetorical flourishes. Include only what the recipient needs:
+Introduce each block with one line in the user's language naming the work. The recipient reads English. Keep the entire handoff inside the block in English unless the user explicitly requests a different handoff language.
+
+Example for a chain with one blocker:
+
+```markdown
+- Implement #12, then #13, as one delivery. Open a single PR only if requested.
+- Stop before #14 until the design is approved.
+```
+
+Follow ISO 24495-1:2023 Plain Language principles so the recipient can find, understand, and use the information they need. Use direct sentences, explicit actions, and consistent terms. Omit rhetorical flourishes. Include only what the recipient needs:
 
 - References to issues, PRs, or existing threads (in execution order as one combined scope for chained handoffs).
 - Goals, completion criteria, confirmed decisions, constraints, and excluded scope missing from those references.
 - Skills the user requested.
 
-Do not restate referenced content, reminders to read root instructions, general development or testing guidance, or skill-internal procedures and report formats. Do not omit important decisions or constraints for brevity. Do not include branch or worktree details.
+Do not restate referenced content, reminders to read root instructions, general development or testing guidance, or skill-internal procedures and report formats. Do not omit important decisions or constraints for brevity. Do not include branch or worktree details. Exclude restrictions that apply only to preparing the handoff. Before sending, check that every bullet uses the recipient’s language.
