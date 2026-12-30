@@ -63,7 +63,7 @@ The job processes pending candidates:
 - Generates a local Git diff, or creates a PR when `create_pr` is enabled. Never auto-merges.
 - Defers unsupported or conflicting rules as `review`, reports the missing decision, and continues other candidates.
 
-Recall's bundled library contains generalized judgments, not private project records.
+Echo's bundled library contains generalized judgments. Private project records stay in Obsidian.
 Candidate IDs refer back to the private Obsidian Vault for original evidence.
 Local proposals remain `proposed` until accepted-branch verification; echo must
 distinguish those proposals from accepted knowledge.
@@ -74,10 +74,11 @@ python3 experience/skills/harvest/scripts/experience.py validate /path/to/vault/
 ```
 
 ### 3. Echo (Apply Prior Experience)
-Read-only skill intended to check the root index at the start of any non-trivial task,
-gating deeper document reads on index match and applying matched conventions while working:
+Echo checks substantial work once during final review, after an independent draft,
+implementation, or assessment. It skips routine tasks and initial planning unless
+explicitly requested.
 
-- Checks root `INDEX.md` without requiring an unresolved decision. Skips purely mechanical edits and reuses guidance already checked in the current task.
+- Checks the root index when the result contains decisions worth reviewing.
 - Opens its bundled `library/INDEX.md` → work-domain index → relevant document. A presentation task does not read engineering topics; domains without curated guidance return no match.
 - Injects and applies only relevant constraints without loading the entire library.
 - Proceeds without echo when the library is unavailable or no topic matches.

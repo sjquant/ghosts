@@ -3,7 +3,7 @@ title: "Base reuse on shared responsibility"
 scope: "global"
 status: "proposed"
 confidence: "high"
-candidate_ids: ["candidate-a12f9118de168e849eeb9f63", "candidate-fc6fc381e8b51926798bd565"]
+candidate_ids: ["candidate-a12f9118de168e849eeb9f63", "candidate-fc6fc381e8b51926798bd565", "candidate-7041d04fdd9b4abb83f5e556"]
 ---
 
 # Base reuse on shared responsibility
@@ -11,6 +11,12 @@ candidate_ids: ["candidate-a12f9118de168e849eeb9f63", "candidate-fc6fc381e8b5192
 First consider extending an existing boundary that owns the same responsibility. Similar-looking concepts should remain separate when their meaning, control flow, or reasons for change differ.
 
 When introducing a boundary, check whether implementation responsibilities follow it. If the existing module still implements the variation, compare what a separate abstraction buys with expressing that variation through the existing module's configuration.
+
+## When a fix needs another workaround
+
+When reviewing a design or adding another workaround, compare a local fix with moving the decision to the module that can make it for all callers. Trace the same operation through both designs. Which rules would callers still have to know? Which steps would they still have to coordinate?
+
+In the example below, the caller still chooses write access. Letting the factory apply that choice removes the need for every caller to remember a second configuration step.
 
 ## Extend an existing boundary for shared configuration
 

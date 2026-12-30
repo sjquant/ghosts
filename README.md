@@ -78,7 +78,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 | --- | --- |
 | [harvest](experience/skills/harvest/SKILL.md) | Extract reusable session and GitHub review experience into Obsidian candidates. |
 | [curate](experience/skills/curate/SKILL.md) | Verify candidates and propose Markdown knowledge and INDEX changes. |
-| [echo](experience/skills/echo/SKILL.md) | Check the experience index, open only matching guidance, and apply it while working. |
+| [echo](experience/skills/echo/SKILL.md) | Review substantial work against relevant experience before delivery. |
 
 The experience skills use `ghosts:harvest`, `ghosts:curate`, and `ghosts:echo` as their names. See
 [setup and usage](experience/README.md) for configuration, source support,
