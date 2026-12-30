@@ -30,7 +30,7 @@ Feature: Language settings
 - **Launch:** prefer documented commands; confirm the checkout builds and starts. Perform setup, migrations, seed data, auth, and startup from an empty scratch data directory; confirm usable readiness. Build short-lived CLIs once and drive each in an isolated session. State unsupported fresh-start conditions and precise blockers.
 - **Doctor:** a read-only check of instance ownership, build identity, readiness, and auth. Run before driving and after unexpected behavior; reset or relaunch when process health cannot detect a broken UI state.
 - **Drive:** outside-in journeys through public interfaces with real stable selectors or commands. Reuse existing harnesses before adding helpers. State isolation requirements for ports, profiles, and data; do not double-drive an instance that cannot be isolated.
-- **Evidence:** name the oracle and artifact location. Capture actions and resulting state, including contractual side effects. Internal setters, test-only endpoints, and a final screenshot alone do not prove a journey. Mock only at existing external boundaries. Observe dry-run side effects before relying on it. Keep credentials out of files and artifacts.
+- **Evidence:** name the oracle and artifact location. Capture actions and resulting state, including contractual side effects. Internal setters, test-only endpoints, and a final screenshot alone do not prove a journey. Mock only at existing external boundaries. For state changes and no-change guarantees (including rejection and dry runs), compare public state before and after the action. A success message or expected error alone cannot establish the effect. Keep credentials out of files and artifacts.
 - **Cleanup:** remove only owned instances, scratch state, and marked temporary scaffolding, including failed-attempt residue; never kill by process name. Retain evidence outside cleanup targets and confirm it survives cleanup.
 - **Helpers:** add only helpers that improve reproducibility; make scripts executable and record their invocation.
 
@@ -40,7 +40,13 @@ Execute each mapped journey end to end. Missing prerequisites block the affected
 
 Keep mapped, exercised, passed, failed, and blocked coverage distinct; report remaining gaps. One passing journey does not prove full coverage. For surrogate environments, record setup differences, target-only prerequisites, and untested behavior; a surrogate pass does not verify the target.
 
-Write a separate YAML report per run outside cleanup targets. Include the environment, commands and actions performed, and one result per scoped scenario or example linked by tag and source file. Use `passed`, `failed`, `blocked`, or `not_run`; include reasons for failures, blockers, and omissions, and evidence locations for executed scenarios. For example:
+Classify each example from this run’s evidence:
+- `passed` only when every required outcome was observed.
+- `failed` when an observed outcome contradicts the contract. Record expected and actual values, even if another check was blocked.
+- `blocked` when a prerequisite or interruption prevents a verdict. Identify the missing check and what would unblock it.
+- `not_run` for a skipped or unreached case. Explain why.
+
+Write a separate YAML report per run outside cleanup targets. Include the environment, commands and actions performed, and one result per scoped scenario or example linked by tag and source file. Identify each Examples row by its inputs. Link executed cases to the actions and observations that support their verdicts. For example:
 
 ```yaml
 environment: local checkout, isolated scratch data

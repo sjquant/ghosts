@@ -1,0 +1,8 @@
+["a/balance","balance",[],"10",0]
+["a/balance","pay",["4"],"approved",0]
+["a/balance","balance",[],"6",0]
+["b/balance","balance",[],"10",0]
+["b/balance","pay",["10"],"approved",0]
+["c/balance","balance",[],"10",0]
+["c/balance","pay",["11"],"declined",2]
+["c/balance","balance",[],"9",0]

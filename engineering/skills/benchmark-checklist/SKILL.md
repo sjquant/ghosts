@@ -11,4 +11,4 @@ Validate the claim against the measurement harness and actual work performed.
 - **Repeatability:** interleave before/after runs; report run count, median, and spread. Treat differences within noise as inconclusive. A requested ballpark may use one run, explicitly labeled.
 - **Bottleneck / Amdahl's law:** identify the limiter, sanity-check physical bounds, and relate microbenchmarks to the end-to-end path users wait on.
 
-Return faster, slower, no measurable difference, or inconclusive, with units and supporting artifacts. Qualify claims when tuning, correctness, or measurement validity remains unresolved; do not pick a winner from an invalid comparison.
+Return faster, slower, no measurable difference, or inconclusive, with units and supporting artifacts. Qualify claims when tuning, correctness, or measurement validity remains unresolved; do not pick a winner from an invalid comparison. For an inconclusive claim, name the smallest measurement that would settle it.
