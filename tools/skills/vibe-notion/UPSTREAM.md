@@ -4,7 +4,7 @@
 
 - Repository: [`devxoul/vibe-notion`](https://github.com/devxoul/vibe-notion)
 - Upstream path: `skills/vibe-notion`
-- Imported revision: [`89c6643`](https://github.com/devxoul/vibe-notion/tree/89c6643cebb4e4c56bbde826b6557da77f9d9d2f)
+- Imported revision: [`3b79004`](https://github.com/devxoul/vibe-notion/tree/3b79004ccb77df801ba15d0da43b0fad20ccadd9)
 - License: MIT, declared in the upstream repository's README at the imported
   revision.
 
