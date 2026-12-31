@@ -54,4 +54,3 @@ curate:
     checks:
       - Update the index condition for the existing topic. Do not replace correct guidance or add a duplicate topic.
       - Demonstrate a matching copied-line task and a near miss with no copied amounts. Avoid unsupported exceptions.
-
