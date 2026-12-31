@@ -1,7 +1,7 @@
 ---
 name: ghosts:vibe-notion
 description: Manage Notion pages, databases, blocks, users, and comments with the Vibe Notion CLI.
-version: 1.10.0
+version: 1.12.0
 allowed-tools: Bash(vibe-notion:*)
 metadata:
   openclaw:
@@ -117,6 +117,11 @@ Use the command family that owns the resource:
 - `table`: create, add-row, update-cell, delete-row
 - `block`: get, children, append, update, delete, upload, move
 - `comment`: list, create, get
+
+With vibe-notion 1.12.0+, use `database view-update` with `--name` to rename
+a view, `--filter` for a JSON filter using property IDs, or `--format` for
+view format keys. For block formatting, pass a `format` object through
+`block update --content`. Both commands preserve unspecified format keys.
 
 For more than one independent mutation, use `batch`. For dependent operations,
 use multiple batches: create resources first, then reference their returned IDs.
