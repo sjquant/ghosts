@@ -82,7 +82,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 
 The experience skills use `ghosts:harvest`, `ghosts:curate`, and `ghosts:echo` as their names. See
 [setup and usage](experience/README.md) for configuration, source support,
-and tests. [Echo's library](experience/skills/echo/library/INDEX.md) holds curated judgments for selective application.
+and tests. Echo reads current Obsidian principles for selective application; its [bundled library](experience/skills/echo/library/INDEX.md) remains preserved knowledge, not a fallback.
 
 ### Product
 

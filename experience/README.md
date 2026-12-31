@@ -9,7 +9,7 @@ never calls an LLM or decides whether a lesson is true. Routine operation is una
 
 1. Copy `skills/harvest/assets/config.example.json` either into your Obsidian vault at `<vault>/agent-notes/config.json` (or `<vault>/.experience.json`) or to a personal path such as `~/.config/experience.json`.
 2. Fill in `vault` (path to Obsidian vault; optional when stored inside the vault) and `library` (absolute path to the knowledge directory).
-   - Echo includes its own [library](skills/echo/library/INDEX.md). For curate, set `library` to the absolute path of the copy you want to update, such as an installed echo skill's `library/` directory.
+   - For Echo, keep principles in the Obsidian vault at `agent-notes/principles` and set `library` to that absolute directory when preparing curation changes. The bundled [library](skills/echo/library/INDEX.md) is preserved knowledge, not Echo's default source. Existing libraries are not migrated automatically.
    - If using GitHub reviews, set `github_login` and add repositories or organizations to the allowlist.
    - Run `gh auth login` for GitHub access (no tokens in config).
 3. If stored outside the Obsidian vault (or when multiple vaults have configs), set the environment variable:
@@ -63,7 +63,7 @@ The job processes pending candidates:
 - Generates a local Git diff, or creates a PR when `create_pr` is enabled. Never auto-merges.
 - Defers unsupported or conflicting rules as `review`, reports the missing decision, and continues other candidates.
 
-Echo's bundled library contains generalized judgments. Private project records stay in Obsidian.
+Echo reads generalized principles from the selected Obsidian source. Candidate records remain separate evidence.
 Candidate IDs refer back to the private Obsidian Vault for original evidence.
 Local proposals remain `proposed` until accepted-branch verification; echo must
 distinguish those proposals from accepted knowledge.
@@ -74,18 +74,23 @@ python3 experience/skills/harvest/scripts/experience.py validate /path/to/vault/
 ```
 
 ### 3. Echo (Apply Prior Experience)
-Echo checks substantial work once during final review, after an independent draft,
-implementation, or assessment. It skips routine tasks and initial planning unless
-explicitly requested.
+Echo checks substantial work once during final review, after an independent result.
+It skips routine tasks and initial planning unless explicitly requested.
 
-- Checks the root index when the result contains decisions worth reviewing.
-- Opens its bundled `library/INDEX.md` → work-domain index → relevant document. A presentation task does not read engineering topics; domains without curated guidance return no match.
-- Injects and applies only relevant constraints without loading the entire library.
-- Proceeds without echo when the library is unavailable or no topic matches.
+Echo reads the current Obsidian principles on every invocation. Select an absolute
+principles directory explicitly or with `ECHO_LIBRARY`, or select a vault whose
+principles live at `agent-notes/principles`. Without a selection, Echo uses only a
+unique registered vault containing that root index. Conflicting explicit and
+environment selections are reported as ambiguous.
 
-The library travels with the echo skill. It does not depend on a ghosts checkout
-or other installed skills. Curate creates a domain folder and index when relevant
-knowledge is ready; empty writing/presentation folders are not required.
+Read `INDEX.md` → matching work-domain index → relevant principles. Candidate
+evidence is separate from applicable guidance; `proposed` and evaluation status
+remain visible. Echo never writes notes or promotes proposals. If selection or
+access fails, it reports the problem and continues the main task without Echo
+guidance; it never substitutes bundled, remembered or other installed copies.
+The bundled library remains preserved knowledge, not an automatic fallback.
+
+See [direct-source evaluations](../evals/echo/README.md) for cases and limits.
 
 ## Testing
 

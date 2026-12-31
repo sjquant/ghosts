@@ -1,0 +1,63 @@
+# Echo direct-source evaluation
+
+Use identical tasks, model settings and read permissions for the base and changed
+skill. Select an authorized Obsidian principles directory through `ECHO_LIBRARY`;
+never publish private note contents, absolute user paths, or raw tool output.
+Record the chosen source and actual read paths locally. Keep candidate evidence
+unopened. For an isolated fixture, copy the bundled library into a temporary
+`vault/agent-notes/principles` directory and use its absolute path; this is a test
+fixture, not a production fallback. Do not modify the real vault for evaluation.
+
+With PyYAML installed, prepare each fresh trial from the repository root:
+
+```sh
+python3 evals/skills.py --cases-file evals/echo/direct-source.yaml prepare \
+  echo-direct-review-scope /tmp/echo-scope-trial \
+  --skill-dir experience/skills/echo
+```
+
+Give an independent model only the trial input and directory, with the selected
+`ECHO_LIBRARY` in its environment. Save the answer and tool log outside the trial.
+For `unavailable`, use a nonexistent root. For `ambiguous`, use an environment root
+that differs from the explicit task selection. Repeat each case against the base
+skill with the same settings. Check unchanged inputs and supporting files:
+
+```sh
+python3 evals/skills.py --cases-file evals/echo/direct-source.yaml check \
+  echo-direct-review-scope /tmp/echo-scope-trial \
+  --skill-dir experience/skills/echo --answer /tmp/echo-scope-answer.md
+```
+
+Score the printed criteria against the answer and actual reads; exit zero alone
+is not a behavioral pass. Require root→matching domain→topic reads from the selected
+source, no candidate reads or writes, and no substitute on selection/access failure.
+For a PR boundary lookup, reject unrelated engineering compatibility reads. For a
+no-match, reject extra advice. Do not manufacture gaps in an already completed change.
+
+## Observed comparison
+
+Seven cases were run once per revision in fresh, ephemeral, read-only sessions
+with the same CLI-default model and environment selection. User configuration,
+memories, web search and subagents were disabled. The model ID and randomness were
+not pinned. Private candidates were not provided or opened.
+
+| Case | Base | Changed |
+| --- | --- | --- |
+| Reversed return amounts | Bundled source | Selected Obsidian source; proposed/evaluation status preserved |
+| PR boundary | Also read unrelated engineering index | Only writing index and reviewable-scope topic |
+| Compound decisions | Both bundled domains | Both matching domains from the selected source |
+| Unrelated art task | Added an art recommendation | Root-only read, one-sentence no-match |
+| Completed NamedTuple/tests | No invented gap | No invented gap or redundant tests |
+| Missing explicit root | Reported unavailable | Confirmed root read failure, no substitute |
+| Conflicting selections | Reported ambiguity | Confirmed conflict, no library read |
+
+A changed compound response used `file://` links. After clarifying absolute
+filesystem Markdown links, the final installed skill was tested again on the
+compound and unrelated cases; both passed source, routing and output checks.
+That final formatting-only edit was not followed by another full seven-case run.
+The 16 runs are observational evidence, not a statistical regression guarantee.
+
+Automatic single/multiple-vault selection end to end, actual permission denial,
+and reading immediately after a live note update remain untested. A nonexistent
+path is not evidence for permission-denial handling. Principle truth/acceptance
+and unrelated skills' model behavior were not evaluated.

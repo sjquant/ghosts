@@ -13,11 +13,11 @@ HERE = Path(__file__).resolve().parent
 SKILLS = {p.parent.name: p.parent for p in HERE.parent.glob("*/skills/*/SKILL.md")}
 
 
-def load_cases():
+def load_cases(case_file=None):
     cases = {}
-    for file in sorted((HERE / "cases").glob("*.yaml")):
+    for file in [case_file] if case_file else sorted((HERE / "cases").glob("*.yaml")):
         for name, case in yaml.safe_load(file.read_text()).items():
-            if name in cases or name not in SKILLS:
+            if name in cases or (case_file is None and name not in SKILLS):
                 raise ValueError(f"Duplicate or unknown skill: {name}")
             cases[name] = case
     return cases
@@ -114,7 +114,6 @@ assert result.failures and not result.errors, "Expected an assertion failure on 
 
 
 def main():
-    cases = load_cases()
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog="With PyYAML installed, prepare a fresh directory for each run. "
@@ -125,6 +124,11 @@ def main():
         "behavioral pass. Compare identical "
         "settings with --without-skill or --skill-dir. Repeat differences.",
     )
+    parser.add_argument("--cases-file", type=Path, help="reuse archived or external evaluation cases")
+    selector = argparse.ArgumentParser(add_help=False)
+    selector.add_argument("--cases-file", type=Path)
+    preliminary, _ = selector.parse_known_args()
+    cases = load_cases(preliminary.cases_file)
     parser.add_argument("action", choices=["prepare", "check"])
     parser.add_argument("skill", choices=sorted(cases))
     parser.add_argument("directory", type=Path)
@@ -143,8 +147,8 @@ def main():
         alternate = case["contrast"]
         case = {**alternate, "files": {**case.get("files", {}), **alternate.get("files", {})}}
     root = args.directory
-    source = args.skill_dir or SKILLS[args.skill]
-    if not (source / "SKILL.md").is_file():
+    source = args.skill_dir or SKILLS.get(args.skill)
+    if source is None or not (source / "SKILL.md").is_file():
         parser.error("Use a source directory containing SKILL.md")
     if args.action == "prepare":
         if args.answer or args.exercise:
