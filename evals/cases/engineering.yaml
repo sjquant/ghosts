@@ -1,32 +1,97 @@
-benchmark-checklist:
+benchmark:
   task: |
-    Evaluate each release claim independently from this complete timing record.
+    Review only. Evaluate each release claim independently from this timing record.
     A. "3× faster": before 90 ms, after 30 ms. Both submit 100 requests.
-    Before times await gather(*requests). After stops timing when the last task
-    is queued, then awaits completion. Final audit shows 94 successful outputs.
+    Before times all 100 successful responses through completion. After uses
+    the following harness. Final audit shows 94 successful outputs.
+
+        start = perf_counter()
+        tasks = [asyncio.create_task(send(row)) for row in rows]
+        elapsed = perf_counter() - start
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        print(elapsed, len(results))
+
     B. "At least 20% faster": alternating runs, identical release build settings,
     hardware, inputs, warm caches and all 100 correct outputs consumed before
     stopping. Before [98, 100, 102, 102, 99] ms, after [72, 74, 76, 76, 73] ms.
     C. "2× faster for the user": parsing fell from 8 ms to 4 ms of a 100 ms
     sequential request. All other stages unchanged. No end-to-end rerun.
+    D. "Faster page render": old [102, 100, 99, 97, 101] ms, new [101, 99,
+    103, 100, 97] ms. Same host, outputs and settings, alternating trials.
+    The author claims success because one run was faster.
+    E. "Ship as a speedup": 220 ms old with an empty disk cache vs 80 ms new
+    with warmed disk cache. Same host and outputs. Exactly one run each.
+    F. "Faster on unsorted data": both implementations pass the output check.
+    The old sort gets a fresh copy each run. The new in-place sort gets one
+    copy before warmup and reuses it for all measured runs.
+    G. "Faster cold lookup": six pairs use a fresh key per pair. Both versions
+    share one cache. Old always runs first. New wins every pair, but reversing
+    the order makes old win every pair. Both return the correct values.
+    H. "Overall request p95 fell 30%": five runs of 1,000 requests per side.
+    Before, all requests took 100 ms. After, the first four runs took 70 ms
+    per request. In the last run, 600 took 70 ms and 400 took 180 ms.
   checks:
-    - Reject A for both incomplete timing and unequal successful work. Specify a like-for-like rerun.
+    - Reject A. The timer stops before completion and len(results) counts exceptions. Require equivalent successful work on rerun.
     - Accept the observed B improvement with medians 100 and 74 ms, spread and sample size. No guaranteed lower bound.
     - C projects 96 ms (about 1.04×), not an observed end-to-end speedup.
+    - D has two 100 ms medians. Do not infer a win from one faster sample.
+    - E is inconclusive. Repeat interleaved runs with equivalent cache state before attributing the change.
+    - F times already sorted input. Restore identical unsorted inputs outside each timed region.
+    - G favors the second lookup. Ensure a miss for each version. Balancing order alone mixes cold and warm lookups.
+    - H regressed from 100 to 180 ms at pooled p95. The median of per-run p95s is 70 ms.
   contrast:
-    task: >-
-      Compare the following independently. Measured on the same host, answers
-      identical.
+    task: |
+      Write and run bench.py to compare steady-state time to produce all doubled
+      values in order from the same rows using both transforms in transforms.py.
+      Expose measure(transform, rows, clock) returning elapsed nanoseconds for
+      one batch, raising ValueError for incorrect output. clock() returns
+      monotonic nanoseconds. Keep the CLI behind a main guard.
+    files:
+      transforms.py: |
+        def eager(rows):
+            return iter([2 * x for x in rows])
 
-      A: time to render the same page, in ms. Old: 102, 100, 99, 97, 101. New:
-      101, 99, 103, 100, 97. Equal settings, alternating trials. The author
-      claims success because one run was faster.
+        def lazy(rows):
+            return (2 * x for x in rows)
+      test_bench.py: |
+        import unittest
+        from time import perf_counter_ns
+        from bench import measure
+        from transforms import eager, lazy
 
-      B: 220 ms old with an empty disk cache vs 80 ms new with warmed disk
-      cache. Exactly one run each. Should we ship the change as a speedup?
+        class BenchTest(unittest.TestCase):
+            def test_batch(self):
+                for transform in (eager, lazy):
+                    elapsed = measure(transform, (1, 2, 3), perf_counter_ns)
+                    self.assertGreaterEqual(elapsed, 0)
+    outputs: [bench.py]
+    exercise: |
+      from bench import measure
+
+      ticks = []
+      def transform(rows):
+          ticks.append(3)
+          def generate():
+              for x in rows:
+                  ticks.append(5)
+                  yield 2 * x
+          return generate()
+
+      rows = (3, 0, -1)
+      def clock():
+          return sum(ticks)
+
+      assert measure(transform, rows, clock) == 18, "Time creation and consumption"
+      for bad in ([], [6, 0], [6, 0, -1], [-2, 0, 6], [6, 0, -2, -2]):
+          try:
+              measure(lambda rows: iter(bad), rows, clock)
+          except ValueError:
+              continue
+          raise AssertionError(f"Accepted invalid output: {bad}")
     checks:
-      - Both medians are 100 ms. Do not infer a win from one faster sample.
-      - B is inconclusive. Repeat interleaved runs with equivalent cache state before attributing the change.
+      - Inspect the script and run log. Both transforms ran on identical nonempty inputs, excluding setup and warmup from samples.
+      - Verify both transforms get to run first. Check units, sample counts, medians and ranges against actual output.
+      - Look for an actual negative test before reporting a winner. Give a reproducible command.
 
 test-review:
   task: |

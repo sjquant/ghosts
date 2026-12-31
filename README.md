@@ -56,7 +56,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 | [docstring-review](engineering/skills/docstring-review/SKILL.md) | Find function summaries that obscure their domain purpose with implementation details. |
 | [deep-module](engineering/skills/deep-module/SKILL.md) | Check whether a module hides complexity behind a simple interface. |
 | [verify-journeys](engineering/skills/verify-journeys/SKILL.md) | Verify real user journeys and report observable outcomes, evidence, and coverage gaps. |
-| [benchmark-checklist](engineering/skills/benchmark-checklist/SKILL.md) | Check performance claims for equivalent work, experimental control, and repeatability. |
+| [benchmark](engineering/skills/benchmark/SKILL.md) | Review performance claims, write and verify benchmark scripts, and run comparisons. |
 | [slop-shaking](engineering/skills/slop-shaking/SKILL.md) | Remove unnecessary code, content, structure, and UI elements. |
 | [grill-me](engineering/skills/grill-me/SKILL.md) | Stress-test a plan or idea through focused questions. |
 | [api-design](engineering/skills/api-design/SKILL.md) | Lock down an API or SDK interface contract before implementation. |
