@@ -14,7 +14,8 @@ Apply $ghosts:coding and verify its checklist. For a multi-milestone spec or `wo
 
 Default to one cycle (`x1`). Use `auto` when named (including `-auto`) or when asked to repeat until review is clear.
 
-1. Run $ghosts:code-review with independent reviewer subagents on the full change, including earlier fixes and cleanup.
+1. Run $ghosts:code-review with fresh independent reviewers. Every cycle, give each reviewer the resolved baseline and require them to inspect the full cumulative change from there through the current working tree (all commits, earlier fixes and cleanup, staged and unstaged edits), plus relevant untracked files separately. Never substitute the last commit or latest fixes. Respect any narrower user scope.
+   Use the merge-base of HEAD and the PR’s actual base branch, including for stacked PRs. Without a PR, use the intended target’s merge-base or the known pre-task revision. If unclear, state a supported assumption or ask when the choice affects scope.
 2. Check each requested outcome against current evidence, including paths outside the diff. Reuse valid checks. Count confirmed omissions as defects. In `auto`, stop here before cleanup unless there is a concrete defect you can address within scope. Optional polish and speculation do not count.
 3. Fix and verify applicable findings, including behavior that must be preserved.
 4. Run $ghosts:slop-shaking, apply useful cleanups and recheck affected behavior.
