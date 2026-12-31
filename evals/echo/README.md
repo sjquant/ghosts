@@ -4,9 +4,9 @@ Use identical tasks, model settings and read permissions for the base and change
 skill. Select an authorized Obsidian principles directory through `ECHO_LIBRARY`;
 never publish private note contents, absolute user paths, or raw tool output.
 Record the chosen source and actual read paths locally. Keep candidate evidence
-unopened. For an isolated fixture, copy the bundled library into a temporary
+unopened. For an isolated fixture, copy `evals/echo/fixtures` into a temporary
 `vault/agent-notes/principles` directory and use its absolute path; this is a test
-fixture, not a production fallback. Do not modify the real vault for evaluation.
+fixture containing synthetic guidance, not user knowledge or a production fallback. Do not modify the real vault for evaluation.
 
 With PyYAML installed, prepare each fresh trial from the repository root:
 
@@ -61,3 +61,16 @@ Automatic single/multiple-vault selection end to end, actual permission denial,
 and reading immediately after a live note update remain untested. A nonexistent
 path is not evidence for permission-denial handling. Principle truth/acceptance
 and unrelated skills' model behavior were not evaluated.
+
+## Bundle removal
+
+Harvest and Curate cases remain in `evals/retired/experience.yaml` for reuse with an explicit historical or external skill directory. Their collection helper and 15 tests now live independently under `experience/scripts` and `experience/tests`. The synthetic fixture above is intentionally small and contains no private principles. Production Echo has no bundled knowledge.
+
+The bundle-removal revision was compared with the preceding direct-source skill
+using four identical tasks per revision: PR scope, compound decisions, no-match
+and unavailable explicit root. All eight fresh read-only runs used the selected
+Obsidian source, never the bundle or candidate evidence. Scope looked up only
+writing guidance; no-match stayed one sentence; missing roots remained unavailable
+without substitution. Obsidian file hashes were unchanged. Isolated Skul installation
+exposed only Echo with no library directory. These were single trials per condition
+under the same unpinned CLI-default model settings; the limitations above still apply.

@@ -47,7 +47,7 @@ Revisit skipped notes explicitly. Changed sources do not reset promotion.
 `proposed` means a local diff or PR exists; `promoted` means accepted-branch
 commit verification, not just a draft document. Retain candidates as provenance.
 
-## Harvest exchange
+## Collection exchange
 
 `collect` emits a JSON packet: `records`, `errors`, `excluded`, interval and
 source counts. Each record has an `id`, `revision`, `source`, `repository`,

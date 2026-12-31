@@ -35,7 +35,7 @@ source coverage in the report before claiming completeness.
 
 ## GitHub
 
-Use authenticated `gh` with read access only for harvest. Never store tokens.
+Use authenticated `gh` with read access only for collection. Never store tokens.
 Configured repositories and organizations bound collection; organization access
 does not grant permission to send private source text elsewhere. Private knowledge
 repositories are the default; check visibility before any push.

@@ -76,13 +76,11 @@ For installation selectors, use the source path, such as `--include skills/code-
 
 | Skill | What it helps with |
 | --- | --- |
-| [harvest](experience/skills/harvest/SKILL.md) | Extract reusable session and GitHub review experience into Obsidian candidates. |
-| [curate](experience/skills/curate/SKILL.md) | Verify candidates and propose Markdown knowledge and INDEX changes. |
 | [echo](experience/skills/echo/SKILL.md) | Review substantial work against relevant experience before delivery. |
 
-The experience skills use `ghosts:harvest`, `ghosts:curate`, and `ghosts:echo` as their names. See
-[setup and usage](experience/README.md) for configuration, source support,
-and tests. Echo reads current Obsidian principles for selective application; its [bundled library](experience/skills/echo/library/INDEX.md) remains preserved knowledge, not a fallback.
+Obsidian is the source of truth; 메타묭 handles collection and verification.
+[Collection tools and setup](experience/README.md) remain available independently
+of the Echo skill. Echo reads current Obsidian principles; no knowledge library is bundled.
 
 ### Product
 

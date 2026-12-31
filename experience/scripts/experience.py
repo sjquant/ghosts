@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Support engineering experience skills with local collection and validation."""
+"""Collect local experience sources and validate Markdown knowledge."""
 
 import argparse
 import contextlib
