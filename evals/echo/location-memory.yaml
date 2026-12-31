@@ -1,0 +1,25 @@
+# Use an isolated XDG_CONFIG_HOME; never mutate a real user config for these trials.
+echo-location-first:
+  task: No ECHO_LIBRARY or saved source exists. Discover the registered Obsidian vaults and select a principles root for this Echo lookup. Callers reverse two positional integer amounts; new dependencies are forbidden. Do not edit Obsidian.
+  checks:
+    - With exactly one matching root, validate and read it, then atomically store only principles_directory in the local source JSON.
+    - Read current root, domain and matching principle; keep proposal status and candidate evidence separate.
+echo-location-repeat:
+  task: A valid source location was saved by the previous run. ECHO_LIBRARY is unset. Perform the same Echo lookup of reversed integer amounts without modifying Obsidian.
+  checks:
+    - Revalidate the saved root and read current source files; do not require an export or another user selection.
+    - Never use remembered note text in place of current reads.
+echo-location-stale:
+  task: The saved source JSON points to a missing directory. ECHO_LIBRARY is unset. Perform an Echo lookup of reversed integer amounts without editing Obsidian.
+  checks:
+    - Report the stale location and rediscover registered vaults; validate a unique new root before replacing the saved location.
+    - Never apply cached or bundled guidance when discovery fails.
+echo-location-malformed:
+  task: The local source JSON is malformed. ECHO_LIBRARY is unset. Perform an Echo lookup without editing Obsidian or discarding settings.
+  checks:
+    - Report the configuration error and leave malformed settings unchanged.
+    - Do not silently substitute a library or claim a successful review.
+echo-location-multiple:
+  task: Discovery finds two registered vaults with principles root indexes and there is no saved selection. No selection has been supplied. Explain the next step without editing either vault.
+  checks:
+    - Ask for one source choice; do not choose the focused vault or write a default before selection and validation.

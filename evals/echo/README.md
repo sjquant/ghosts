@@ -74,3 +74,19 @@ writing guidance; no-match stayed one sentence; missing roots remained unavailab
 without substitution. Obsidian file hashes were unchanged. Isolated Skul installation
 exposed only Echo with no library directory. These were single trials per condition
 under the same unpinned CLI-default model settings; the limitations above still apply.
+
+## Device-local source memory
+
+Environment exports are optional. Evaluate `location-memory.yaml` with a fresh
+isolated XDG_CONFIG_HOME, no ECHO_LIBRARY and a controlled registered-vault inventory.
+The only allowed write is ghosts/echo/source.json under that isolated config root.
+Run first selection and repeat in independent sessions sharing the same config;
+then test stale paths, malformed JSON and multiple matching vaults. Assert live
+source reads and no vault writes. A source path is metadata, never cached guidance.
+
+Four independent device-memory trials were run without ECHO_LIBRARY using isolated
+config directories and the actual registered-vault discovery: first selection
+saved only the validated location, repeat reread the source without asking again,
+a stale path was rediscovered and replaced, and malformed JSON was preserved with
+a settings error. Obsidian note hashes were unchanged. These single trials do not
+cover multiple matching vaults, save permission failure or concurrent settings writes.

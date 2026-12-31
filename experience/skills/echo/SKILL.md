@@ -9,13 +9,15 @@ Form an independent result first. Review it once when substantial work is ready 
 
 ## 1. Select the source
 
-Use the obsidian-cli skill for vault discovery and reading. Select the principles directory in this order:
+Use the obsidian-cli skill for vault discovery and reading. Environment setup is not required. Remember only the source location in the current device's user configuration: `$XDG_CONFIG_HOME/ghosts/echo/source.json`, or `~/.config/ghosts/echo/source.json` when XDG_CONFIG_HOME is unset. This is outside Obsidian, the repository and installed skills.
 
-1. The user's explicit library directory for this invocation, or `ECHO_LIBRARY` (an absolute path to an Obsidian principles directory). If both specify different directories, report ambiguity rather than choosing.
-2. An explicitly selected Obsidian vault, using `agent-notes/principles` within it.
-3. The only registered Obsidian vault containing `agent-notes/principles/INDEX.md`. Discover registered vaults with `obsidian vaults verbose`; never assume the currently focused vault is the intended source.
+1. Honor an explicit directory or vault for this invocation first. `ECHO_LIBRARY` remains an optional override; conflicting explicit and environment selections are ambiguous. A failed explicit selection must not fall through. Do not replace the remembered default with an invocation-only override unless the user asks to remember it.
+2. Otherwise read `principles_directory` from that local JSON and validate that its actual `INDEX.md` is readable now. The saved path is a location, never cached knowledge. If the path has disappeared, report it as stale and rediscover registered vaults; do not apply remembered note contents. If the settings file itself is malformed or inaccessible, report the settings problem, stop source selection for this invocation, and do not overwrite it.
+3. With no saved location, or a stale path, discover vaults using `obsidian vaults verbose`. Check `agent-notes/principles/INDEX.md` within each registered vault. Never assume the focused vault is intended. If exactly one matches, read its root index and remember its absolute principles directory. If several match, ask the user to choose once, then remember the validated choice. If no source matches or interaction is unavailable, report the missing/ambiguous selection and continue the main task without Echo guidance.
 
-If no unique source is available, its root index is missing, or access fails, state the missing selection or access problem and continue the main task without Echo guidance. An explicit selection that fails must not fall through to another source. Never substitute the bundled library, another installation, remembered content, or a cached copy. Never create, update, promote, or repair Obsidian notes during Echo.
+The only permitted write is the source-location JSON outside the vault, after successful selection and root validation. Store `{"principles_directory": "<absolute directory>"}`; preserve unrelated settings, create parent directories as needed, and replace the JSON atomically. Do not store note text, candidate data, tokens or personal paths in the repository or skill. If saving fails, report that the current review can use the validated source but the choice was not remembered.
+
+Every invocation validates and reads the source afresh. A selected root or topic access failure is an incomplete review, not an empty match. Never substitute bundled knowledge, another installation, remembered content or a cached copy. Never create, update, promote or repair Obsidian notes during Echo.
 
 ## 2. Read and route afresh
 
