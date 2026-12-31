@@ -78,7 +78,7 @@ For installation selectors, use the source path, such as `--include skills/code-
 | --- | --- |
 | [echo](experience/skills/echo/SKILL.md) | Review substantial work against relevant experience before delivery. |
 
-Obsidian is the source of truth; 메타묭 handles collection and verification.
+Obsidian is the source of truth. Metamong collects and verifies evidence.
 [Collection tools and setup](experience/README.md) remain available independently
 of the Echo skill. Echo reads current Obsidian principles; no knowledge library is bundled.
 
