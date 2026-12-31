@@ -90,3 +90,30 @@ saved only the validated location, repeat reread the source without asking again
 a stale path was rediscovered and replaced, and malformed JSON was preserved with
 a settings error. Obsidian note hashes were unchanged. These single trials do not
 cover multiple matching vaults, save permission failure or concurrent settings writes.
+
+## Astra low follow-up
+
+The source-memory revision and an interactive-question revision were compared
+on 13 cases per revision with `gpt-6.3-astra --effort low` pinned: seven guidance
+cases plus initial discovery, repeat, stale path, malformed settings, unattended
+failure and a simulated multiple-vault choice. A missing explicit source produced
+a source-location question after the change; unattended failure did not wait.
+Routing, no-match and completed-work behavior remained consistent.
+
+Initial/repeat memory prompts were ambiguous about returned amounts versus
+arguments and omitted constraints from the fresh repeat session. Their guidance
+content was not scored; four runs with complete, explicit return-value inputs
+replaced that content comparison. Those clearer queries also exposed unrequested
+code examples. Guidance-only replies were narrowed to criteria/status/links and
+two matching trials were rerun without code or invented business field names.
+Three additional final-revision probes covered a missing root index, a non-string
+saved path, and remembering a user-selected vault after asking. Unrelated settings
+were preserved; invalid settings were not overwritten.
+
+There were 35 usable executions across these stages. Two further duplicate lookup
+traces were discarded after log processing overlapped execution; they are not
+counted as verification evidence. This is targeted iterative evidence, not a full
+13-case rerun of the final wording or a statistical guarantee. Multiple-vault choice
+was simulated; write-permission failures, concurrent saves and real vault moves
+remain untested. An unrelated live note changed during evaluation; its edit was
+preserved. The actual guidance files used by the trials remained unchanged.
