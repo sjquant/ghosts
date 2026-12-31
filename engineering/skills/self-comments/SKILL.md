@@ -1,6 +1,6 @@
 ---
 name: ghosts:self-comments
-description: Add or sync draft pending PR review comments summarizing changed files, explaining non-trivial diff lines, and attaching real browser screenshots for visible UI changes.
+description: Add or sync draft pending PR review comments walking reviewers through file-level changes, explaining non-trivial diff lines, and attaching real browser screenshots for visible UI changes.
 disable-model-invocation: true
 ---
 
@@ -17,14 +17,14 @@ Before choosing or editing targets, inspect:
 
 ## 2. Scope and selection
 
-- **File-level summaries** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless selected to host a screenshot, and skip routine version bumps or generated lockfile updates.
-- **Inline comments**: Add only on non-trivial changes where the diff alone does not make intent obvious—such as control-flow ordering, concurrency/race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip renames, formatting, boilerplate, and self-explanatory edits, and do not repeat the file summary.
+- **File-level walkthroughs** (`subject_type: file`): Add when it helps reviewers understand the purpose of the change or how related edits fit together. Omit for self-explanatory diffs under 30 changed lines (additions plus deletions) unless selected to host a screenshot, and skip routine version bumps or generated lockfile updates.
+- **Inline comments**: Add only on non-trivial changes where the diff alone does not make intent obvious—such as control-flow ordering, concurrency/race guards, state invariants, external library constraints, or non-obvious tradeoffs. Skip renames, formatting, boilerplate, and self-explanatory edits, and do not repeat the file walkthrough.
 - **UI screenshots (when applicable)**: Decide from the diff and implementation (not just file type) whether a changed file alters rendered UI or user interaction (including stores, composables, APIs, or config with concrete visible effects). Check all affected apps/screens for shared components or logic. Skip browser and server work entirely if no files have meaningful visible UI changes.
 
 ## 3. UI observation and screenshot capture
 
 For each distinct visible change across the PR:
-- **Choose one file-level comment**: Prefer the changed component that most directly renders the result. If that component is unchanged or absent, choose the changed file that best explains the visible behavior (e.g., a store or composable). Attach each screenshot or sequence only once, even if several files contribute. Apply the usual summary criteria to the other files and explain their contributions in text.
+- **Choose one file-level comment**: Prefer the changed component that most directly renders the result. If that component is unchanged or absent, choose the changed file that best explains the visible behavior (e.g., a store or composable). Attach each screenshot or sequence only once, even if several files contribute. Apply the usual selection criteria to the other files and explain their contributions in text.
 - **Verify target code**: Confirm the preview or local server runs the PR's head/working code (via deployment SHA or local server). Start a server with established project commands if needed, without modifying app code, configuration, or lockfiles, and without resetting or stashing user work.
 - **Observe safely**: Use the available browser skill. Navigate through real menus and buttons using exact interface labels; do not bypass permissions/flags or trigger destructive or mutating actions (delete, payment, sharing, invitations)—use safe test data, cancel, or temporary isolated MSW mocks (removed after capture).
 - **Capture and annotate**: Capture the real browser viewport with navigation context and minimize personal data. Keep the original; use deterministic image postprocessing on a separate copy to add thin red rectangles around changed regions without altering the DOM. Inspect the annotated copy for readable text and accurate highlights. Use that copy for any authorized upload.
@@ -42,38 +42,69 @@ Use plain, everyday language that a reader without prior task context can follow
 
 ### File-level comments
 
-Start directly with a sentence that **bolds the concrete responsibility** of this file in the affected workflow. In a broad utility or a test file, focus on the changed helper or behavior under test. Skip a separate title and fixed labels like “Role / Why / Changes”.
+Open with the filename in backticks and **bold what it does for its callers**. For broad utilities or tests, focus on the changed helper or behavior. Skip a standalone title.
 
-Explain the change from the caller’s perspective in natural prose. Show who relies on this code and when, what problem or requirement prompted the edit, and how this file addresses it. When several files interact, distinguish their responsibilities so each comment explains why its own file changed.
+Use this structure when reviewers need to distinguish multiple decisions, call paths or outcomes, even within one function.
 
-- When the change hinges on how an API is called, show a short fenced usage snippet with the triggering options or inputs. Preserve conditions that make the example true.
-- When comparing multiple inputs or responsibilities, prefer a compact table over listing cases in prose. Explain the consequence without repeating rows. For complex flows use descriptive subheadings or a diagram where useful. A small supporting edit may need just two sentences.
-- Put constraints beside the decision they explain. Verify callers, examples and outcomes against the base and head code and PR context. If motivation is unclear, describe the observable need without guessing.
+1. Group related hunks under numbered `### 1. …` headings naming each decision. After the opening and any screenshot, go straight to the first heading unless a one-sentence overview adds context across sections.
+2. Lead each section with the problem or decision. Connect the previous behavior to the practical effect before showing implementation details.
+3. Show changed API usage in a short fenced excerpt, usually 2–6 lines. Keep decisive inputs and guards. Leave out setup or unrelated branches. Compare parallel outcomes or responsibilities in a compact table. Follow it only with consequences the rows don't already explain.
+4. Close with **who owns what now**, especially what stays here. Fold this into the last section if a recap would repeat it. Include line counts only when useful and verified.
 
-Before adding or keeping a comment, check that a reviewer can tell what this file contributes, why it changed and what changes for its callers. Revise even an accurate diff summary if it misses that context.
+For one straightforward change, a few sentences covering role, reason and effect suffice. Skip headings and tables.
 
-File-level comment example:
+Check every example, caller and condition against base and head. Distinguish moved code from changed behavior. For a new file, show how callers use it without guessing at history. Revise even accurate pending comments in place if they merely list current operations and miss the change or its purpose.
+
+Example for a multi-part change (derive the sections from the diff):
 
 ````markdown
-**결제 시작부터 완료 화면을 닫을 때까지 진입 정보를 관리하는 composable**입니다.
+`SubscriptionPayment.vue`는 PC에서 **정기결제를 요청하고 결제 결과에 따라 화면을 전환하는 컴포넌트**입니다.
 
-두 곳에서 사용합니다.
+이번 PR에서는 크게 세 가지가 바뀌었습니다.
 
-- 데스크톱 `PaymentStoreSlideLayout.vue`
-- 모바일 `SubscriptionUpgradeSlideLayout.vue`
+### 1. 결제 결과 추적을 모바일과 공유
+
+기존에는 이 컴포넌트가 소켓 이벤트 4개를 직접 구독하고 현재 주문의 알림인지 판단했습니다.
+
+이제 모바일에서도 쓰는 `usePaymentResult`에 주문을 맡기고, 확인된 결과를 `handleResult`로 받습니다.
 
 ```ts
-const { rememberPayment, beginClose } = useMembershipReturn();
+const { trackPayment, trackPopup, isCharging, stopTracking } = usePaymentResult({
+  socket,
+  onResult: handleResult,
+});
 ```
 
-| 함수 | 역할 |
+| 함수·상태 | 역할 |
 | --- | --- |
-| `rememberPayment` | 결제 시작 시 사용자, 상품, 진입 기능을 기억 |
-| `beginClose` | 중복 닫기를 방지하고 결제 결과를 검증해 복귀 목적지를 반환 |
+| `trackPayment` | 등록된 결제수단의 주문을 추적하고 알림이 누락되면 결제 ID로 재조회 |
+| `trackPopup` | 외부 등록 팝업에서 시작한 주문을 추적 |
+| `isCharging` | 등록 결제 처리 중 중복 요청을 막는 데 사용 |
+| `stopTracking` | 이전 주문 추적 종료 |
 
-공통 `payment.ts`가 **어떤 주문에 복귀를 허용할지** 판단한다면, 이 composable은 **언제 기록하고 언제 사용할지** 관리합니다.
+### 2. 팝업 결제는 주문 번호로 대조
 
-모바일 일반 결제는 외부 페이지로 이동하면서 컴포넌트가 사라질 수 있어 진입 정보를 `sessionStorage`에도 저장합니다.
+| 상황 | Before | After |
+| --- | --- | --- |
+| 팝업 결제 알림 수신 | 사용자·상품·결제수단·생성 시각으로 주문 추정 | 서버가 발급한 `order_id`와 사용자 확인 |
+| 완료된 주문의 알림 | 완료 ID 목록으로 중복 제외 | 현재 추적 중인 주문과 일치할 때만 반영 |
+
+같은 상품을 연달아 결제해도 이전 팝업의 알림으로 현재 주문이 완료 처리되지 않습니다.
+
+### 3. 결제 결과로 표시할 화면 결정
+
+기존에는 `currentStep`과 `payment`를 따로 관리했습니다. 이제 결제 결과 하나로 화면을 결정합니다.
+
+```ts
+result.value = payment.status === 'cancel' ? undefined : payment;
+if (payment.status !== 'success') return;
+```
+
+취소하면 주문서로 돌아갑니다. `retry_pending`이면 지연 화면을, `failed`이면 실패 화면을 표시합니다. 성공했을 때만 완료 화면으로 전환하고 부모에게 완료 이벤트를 보냅니다.
+
+---
+
+**결제 결과 확인은 `usePaymentResult`가, 결과에 따른 화면 전환은 `SubscriptionPayment.vue`가 담당합니다.** 결제 요청과 팝업 열기·닫힘 감지는 계속 이 컴포넌트에서 처리합니다.
 ````
 
 ### Inline comments
