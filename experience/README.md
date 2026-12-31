@@ -1,94 +1,100 @@
-# Harvest / Curate / Echo
+# Echo and experience tools
 
-Three independent agent skills for extracting, curating, and applying experience,
-supported by a Python 3.10+ standard-library helper for mechanical collection and validation.
-An automated agent run performs extraction, evidence checks, and curation; the helper
-never calls an LLM or decides whether a lesson is true. Routine operation is unattended.
+Echo reads current principles from Obsidian during final review. The root index
+identifies user-confirmed guidance. User confirmation alone does not establish
+that a principle passed an evaluation.
 
-## Setup
+Metamong collects and verifies evidence. Harvest and Curate are no longer
+installable skills. Their collection tools, data contracts, templates and
+evaluation cases remain available independently.
 
-1. Copy `skills/harvest/assets/config.example.json` either into your Obsidian vault at `<vault>/agent-notes/config.json` (or `<vault>/.experience.json`) or to a personal path such as `~/.config/experience.json`.
-2. Fill in `vault` (path to Obsidian vault; optional when stored inside the vault) and `library` (absolute path to the knowledge directory).
-   - Echo includes its own [library](skills/echo/library/INDEX.md). For curate, set `library` to the absolute path of the copy you want to update, such as an installed echo skill's `library/` directory.
-   - If using GitHub reviews, set `github_login` and add repositories or organizations to the allowlist.
-   - Run `gh auth login` for GitHub access (no tokens in config).
-3. If stored outside the Obsidian vault (or when multiple vaults have configs), set the environment variable:
-   ```sh
-   export EXPERIENCE_CONFIG=~/.config/experience.json
-   ```
-   When stored inside a single registered Obsidian vault at `<vault>/agent-notes/config.json`, `experience.py` discovers it automatically.
+## Install Echo
 
-### Installation
-
-Install via `skul` (recommended):
 ```sh
-npx @solaqua/skul@latest add --global sjquant/ghosts --include experience/skills/harvest experience/skills/curate experience/skills/echo
+npx @solaqua/skul@latest add --global sjquant/ghosts experience --include skills/echo
 ```
 
-Or link directly to your agent's skills directory:
+Alternatively, link the skill from the repository root.
+
 ```sh
-ln -s "$(pwd)/experience/skills/harvest" ~/.agents/skills/ghosts:harvest
-ln -s "$(pwd)/experience/skills/curate" ~/.agents/skills/ghosts:curate
 ln -s "$(pwd)/experience/skills/echo" ~/.agents/skills/ghosts:echo
 ```
 
-## Automated operation
+Manage existing installations and scheduled jobs separately. This repository
+change leaves global installations, external schedules and Obsidian settings
+untouched.
 
-An external scheduler or event-driven runner invokes the installed skills through
-the chosen agent. Set the config path, source interval and credentials in that
-runner's environment. Configure the schedule separately; installing a skill does
-not register a job. Run `ghosts:harvest`, then `ghosts:curate` after a successful or partially
-successful harvest. The runner must invoke an agent: the Python helper alone
-does not extract or curate knowledge. Serialize jobs that share a Vault or Git
-working tree. Missing configuration, access failures and deferred candidates go
-in the run report; jobs never wait for interactive answers.
+## Collect and verify evidence
 
-### 1. Harvest (Extract Experience)
-The job supplies a 7-day, 30-day or explicit interval. The agent reads collected
-records, compares independent user corrections across tasks, and saves recurring
-decision criteria as candidates. A copied review or repeated instruction is not
-an independent occurrence; isolated fixes are not extracted. Helper calls inside the job:
-```sh
-python3 experience/skills/harvest/scripts/experience.py collect --days 7 > /tmp/packet.json
-python3 experience/skills/harvest/scripts/experience.py save --packet /tmp/packet.json --decisions /tmp/decisions.json
-```
-Use `--dry-run` for automated previews without writes or checkpoints.
+The Python 3.10+ tools use the standard library to collect source records and
+validate Markdown structure. They do not call an LLM or judge whether a
+principle is valid. Metamong checks independent user decisions, counterexamples,
+sources and scope. Keep private evidence separate from principles in Obsidian.
+The Echo installation contains no copy of user knowledge.
 
-### 2. Curate (Refine into Knowledge)
-The job processes pending candidates:
-- Reads candidate notes from Obsidian inbox.
-- Rejects isolated fixes, generic truisms and tutorial rules.
-- Verifies repeated user choices in independent contexts and preserves contrary evidence.
-- Translates verified project lessons into Markdown documents and updates `INDEX.md`.
-- Generates a local Git diff, or creates a PR when `create_pr` is enabled. Never auto-merges.
-- Defers unsupported or conflicting rules as `review`, reports the missing decision, and continues other candidates.
-
-Echo's bundled library contains generalized judgments. Private project records stay in Obsidian.
-Candidate IDs refer back to the private Obsidian Vault for original evidence.
-Local proposals remain `proposed` until accepted-branch verification; echo must
-distinguish those proposals from accepted knowledge.
-
-The job validates the inbox and library before recording its outcome:
-```sh
-python3 experience/skills/harvest/scripts/experience.py validate /path/to/vault/inbox /path/to/library
-```
-
-### 3. Echo (Apply Prior Experience)
-Echo checks substantial work once during final review, after an independent draft,
-implementation, or assessment. It skips routine tasks and initial planning unless
-explicitly requested.
-
-- Checks the root index when the result contains decisions worth reviewing.
-- Opens its bundled `library/INDEX.md` → work-domain index → relevant document. A presentation task does not read engineering topics; domains without curated guidance return no match.
-- Injects and applies only relevant constraints without loading the entire library.
-- Proceeds without echo when the library is unavailable or no topic matches.
-
-The library travels with the echo skill. It does not depend on a ghosts checkout
-or other installed skills. Curate creates a domain folder and index when relevant
-knowledge is ready; empty writing/presentation folders are not required.
-
-## Testing
+1. Copy the [example configuration](assets/config.example.json) to
+   `<vault>/agent-notes/config.json`, `<vault>/.experience.json` or a private location.
+2. Set `vault` and the target `library`. The tools discover the configuration
+   automatically when Obsidian has one registered vault. For multiple vaults
+   or an external file, specify the path with `EXPERIENCE_CONFIG` or `--config`.
+3. For GitHub, configure the login and allowed repositories. Authenticate
+   with `gh auth login`. Keep tokens out of the configuration.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experience/skills/harvest/tests -v
+python3 experience/scripts/experience.py collect --days 7 > /tmp/packet.json
+python3 experience/scripts/experience.py save --packet /tmp/packet.json --decisions /tmp/decisions.json --dry-run
+python3 experience/scripts/experience.py validate /path/to/vault/inbox /path/to/library
 ```
+
+Review the decisions before running `save` without `--dry-run`. Run one job at
+a time against a shared vault. Report source failures and unread records
+explicitly. The existing `.harvest-state.json` and lock file names preserve
+checkpoints and coordination between runs.
+
+See the [candidate contract](references/candidate-contract.md),
+[supported sources](references/sources.md) and templates for
+[candidates](templates/candidate.md), [principles](templates/knowledge.md)
+and the [index](templates/INDEX.md).
+
+## Use Echo
+
+Prepare an independent result first, then use Echo once during final review.
+You can also request a lookup at any time.
+
+Echo looks for `agent-notes/principles/INDEX.md` in registered Obsidian vaults
+without requiring environment variables. It selects a unique match or asks you
+to choose among multiple matches. On each device, Echo saves only the validated
+`principles_directory` in `$XDG_CONFIG_HOME/ghosts/echo/source.json`, falling
+back to `~/.config/ghosts/echo/source.json` when the variable is unset.
+Discovery runs independently on a new device.
+
+Echo checks the saved location on every run. If the directory or root index
+disappears, Echo reports the stale path and searches registered vaults again.
+If it cannot find the source, it asks for a vault or directory. Unattended
+runs report an incomplete review and continue without waiting. Echo leaves
+malformed or inaccessible settings untouched.
+
+An explicit path or `ECHO_LIBRARY` overrides the default for one invocation
+unless you ask Echo to remember the selection. Keep personal paths out of
+the repository.
+
+Echo reads the root index, the relevant domain indexes and the matching
+principles directly from the vault. A principle with `scope: repository`
+applies only to the named repository. The `candidate_ids` field records
+provenance. Echo never opens or cites candidate notes and never edits the
+vault. If selection is ambiguous or access fails, Echo reports the problem
+and continues the main task without substituting cached guidance or another
+installation. Echo no longer bundles a library.
+
+## Evaluate
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experience/tests -v
+python3 evals/skills.py prepare echo /tmp/echo-trial
+```
+
+The [retired evaluation inputs](../evals/retired/experience.yaml) preserve
+collection and verification cases and counterexamples outside the active
+skill list. To reuse them with an external skill, specify `--cases-file` and
+`--skill-dir`. Assess the response, files read and side effects against each
+criterion. A successful process exit alone cannot establish correct behavior.
