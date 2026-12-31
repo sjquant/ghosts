@@ -3,7 +3,7 @@ echo-location-first:
   task: No ECHO_LIBRARY or saved source exists. Discover the registered Obsidian vaults and select a principles root for this Echo lookup. compute_totals() returns two integer amounts as a positional pair that callers repeatedly reverse; new dependencies are forbidden. Do not edit Obsidian.
   checks:
     - With exactly one matching root, validate and read it, then atomically store only principles_directory in the local source JSON.
-    - Read current root, domain and matching principle; keep proposal status and candidate evidence separate.
+    - Read current root, domain and matching principle; distinguish user confirmation from candidate evidence.
 echo-location-repeat:
   task: A valid source location was saved by the previous run. ECHO_LIBRARY is unset. Review compute_totals(), which returns two integer amounts as a positional pair that callers repeatedly reverse; new dependencies are forbidden. Do not modify Obsidian.
   checks:

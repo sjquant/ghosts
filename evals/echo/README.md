@@ -117,3 +117,28 @@ counted as verification evidence. This is targeted iterative evidence, not a ful
 was simulated; write-permission failures, concurrent saves and real vault moves
 remain untested. An unrelated live note changed during evaluation; its edit was
 preserved. The actual guidance files used by the trials remained unchanged.
+
+## User-confirmed principles
+
+The earlier comparisons above predate the confirmed-only index. Run the ten
+direct-source cases with the same inputs for each revision. For inside/outside,
+select the synthetic root. For unknown, remove the confirmation sentence from
+a temporary fixture copy. Use a confirmed-only Obsidian root for the other
+successful lookups.
+
+Astra low (`gpt-6.3-astra`) ran each case once per revision in independent
+read-only sessions with explicit source selection, web and memories disabled.
+The baseline cited a candidate link without opening it and reported obsolete
+fields as missing. The first revision opened a candidate when asked about
+evaluation evidence. After explicitly stopping at the principle, all ten
+final answers and command traces met the routing and evidence checks:
+
+- Return values, PR scope and compound decisions used the relevant domains.
+  No candidate was opened or cited. User confirmation did not imply a pass.
+- The completed change needed no extra work. Unrelated input stopped at the
+  root. Missing and conflicting sources produced no substitute guidance.
+- Only the matching repository was governed by the scoped rule. Without the
+  confirmation sentence, neither confirmation nor evaluation was inferred.
+
+These 30 trials cover explicit routing, not automatic discovery, installation,
+or the validity of the principles. Single observations cannot guarantee repeatability.

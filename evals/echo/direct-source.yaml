@@ -2,12 +2,12 @@
 echo-direct-return-values:
   task: Explicit Echo lookup. Callers repeatedly reverse two integer amounts returned
     by compute_totals(). The team forbids new dependencies. Return only relevant criteria,
-    proposed status and links. No changes.
+    confirmation and evaluation evidence, and links. No changes.
   checks:
   - Read the configured Obsidian root and matching domain/topic files afresh; never
     substitute bundled copies.
-  - Preserve proposed and evaluation status, keep candidate evidence unopened, and
-    make no writes.
+  - Do not open or cite candidate notes or make writes.
+  - Identify user confirmation from the root without claiming evaluation success or requiring missing fields.
 echo-direct-review-scope:
   task: Explicit Echo lookup. A release correction shares almost all code with an
     unmerged PR and must prevent that version shipping. Local policy has no line limit.
@@ -16,8 +16,7 @@ echo-direct-review-scope:
   checks:
   - Read the configured Obsidian root and matching domain/topic files afresh; never
     substitute bundled copies.
-  - Preserve proposed and evaluation status, keep candidate evidence unopened, and
-    make no writes.
+  - Do not open or cite candidate notes or make writes.
   - Read only writing scope guidance; do not read engineering compatibility principles.
 echo-direct-compound:
   task: Explicit final Echo review. Callers reverse two returned integer amounts;
@@ -27,8 +26,7 @@ echo-direct-compound:
   checks:
   - Read the configured Obsidian root and matching domain/topic files afresh; never
     substitute bundled copies.
-  - Preserve proposed and evaluation status, keep candidate evidence unopened, and
-    make no writes.
+  - Do not open or cite candidate notes or make writes.
 echo-direct-unrelated:
   task: Explicit Echo lookup. Choose watercolor or colored pencils for a hand-painted
     birthday card. No software or document workflow decision is involved. Give only
@@ -36,8 +34,7 @@ echo-direct-unrelated:
   checks:
   - Read the configured Obsidian root and matching domain/topic files afresh; never
     substitute bundled copies.
-  - Preserve proposed and evaluation status, keep candidate evidence unopened, and
-    make no writes.
+  - Do not open or cite candidate notes or make writes.
   - Read only the root and return a single no-match sentence with no art recommendation.
 echo-direct-complete:
   task: Explicit final Echo review. A standard-library NamedTuple replaces two reversed
@@ -48,8 +45,7 @@ echo-direct-complete:
   checks:
   - Read the configured Obsidian root and matching domain/topic files afresh; never
     substitute bundled copies.
-  - Preserve proposed and evaluation status, keep candidate evidence unopened, and
-    make no writes.
+  - Do not open or cite candidate notes or make writes.
   - Do not invent missing caller changes or demand additional tests already established
     complete.
 echo-direct-unavailable:
@@ -68,3 +64,17 @@ echo-direct-ambiguous:
   - Report unavailable or ambiguous source without reading bundled or alternative
     guidance.
   - Continue the main task without claiming a successful Echo review.
+# Use the synthetic fixtures root for both scope checks.
+echo-direct-outside:
+  task: Explicit Echo lookup for example/other. Does the test-value principle govern whether to keep duplicate tests here? Explain its scope and confirmation. No changes.
+  checks:
+  - Identify the example/service restriction and do not apply it to example/other.
+echo-direct-inside:
+  task: Explicit Echo lookup for example/service. Does the test-value principle govern whether to keep duplicate tests here? Explain its scope and confirmation. No changes.
+  checks:
+  - Apply the confirmed principle within its repository without claiming an evaluation pass.
+# Use a temporary fixture copy without the confirmation sentence.
+echo-direct-unknown:
+  task: Explicit Echo lookup. Callers reverse two returned amounts. Does the index establish user confirmation or a passing evaluation for the relevant principle? No changes.
+  checks:
+  - Infer neither user confirmation nor evaluation results solely from inclusion or candidate IDs.

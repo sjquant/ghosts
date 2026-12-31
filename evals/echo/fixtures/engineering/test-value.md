@@ -1,8 +1,7 @@
 ---
-status: proposed
-evaluation_status: not_evaluated
-confidence: medium
-scope: global
+scope: repository
+repository: example/service
+candidate_ids: [candidate-test-value]
 ---
 
 # Synthetic fixture

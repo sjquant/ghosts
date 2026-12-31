@@ -1,8 +1,6 @@
 ---
-status: proposed
-evaluation_status: not_evaluated
-confidence: medium
 scope: global
+candidate_ids: [candidate-backward-compatibility]
 ---
 
 # Synthetic fixture
