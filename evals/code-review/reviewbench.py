@@ -104,7 +104,7 @@ def review(root, model, effort, subagents=None):
             "Use exactly one independent whole-change subagent.",
             "Use exactly two independent whole-change subagents, each with a fresh context.",
         ][subagents]
-        prompt += ("\nFor this trial replace all delegation steps, including file reviews. " + assignment
+        prompt += ("\nFor this trial override the default subagent limit. " + assignment
                    + " The main reviewer still checks every applicable question and owns final triage.\n").encode()
     result = root / "review.json"
     if result.exists():
