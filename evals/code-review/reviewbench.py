@@ -101,17 +101,19 @@ def review(root, model, effort, subagents=None):
     if subagents is not None:
         assignment = [
             "Do not delegate. Answer all questions yourself.",
-            "Use exactly one general subagent for all question blocks.",
-            "Use exactly two general subagents. Assign blocks 1–2 to one and 3–5 to the other.",
+            "Use exactly one independent whole-change subagent.",
+            "Use exactly two independent whole-change subagents, each with a fresh context.",
         ][subagents]
-        prompt += ("\nFor this trial override the default reviewer count. " + assignment
+        prompt += ("\nFor this trial override the default subagent limit. " + assignment
                    + " The main reviewer still checks every applicable question and owns final triage.\n").encode()
     result = root / "review.json"
     if result.exists():
         raise FileExistsError(f"Preserve or move {result} before retrying")
+    # Codex needs the parent session on disk to spawn a reviewer.
+    session_flags = ["--ephemeral"] if subagents == 0 else []
     start = time.monotonic()
     subprocess.run(
-        ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--model", model,
+        ["codex", "exec", *session_flags, "--skip-git-repo-check", "--model", model,
          "-c", f'model_reasoning_effort="{effort}"', "--sandbox", "read-only",
          "-o", result.name, "-"],
         cwd=root, input=prompt, check=True,
