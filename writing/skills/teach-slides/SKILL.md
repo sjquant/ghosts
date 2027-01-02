@@ -10,6 +10,19 @@ Create a presentation where each advance reveals one meaningful change. The audi
 
 Start from what the audience already knows and one outcome they should be able to predict or explain. Use the supplied material and verify key claims, numbers, and edge cases against primary sources. Distinguish illustrative values from measurements. Attach compact source links to the relevant slides.
 
+### Align the storyline before building
+
+When the request covers a broad or multi-part topic, PR, or document and the user has not yet settled which questions to emphasize, how deep each part should go, or asked to generate the file immediately, propose a one-screen storyline in chat and wait for confirmation before writing HTML or PDF:
+
+- **Narrative spine**: summarize the arc in three lines—use **ABT** (premise → tension/failure → resolution) for conceptual or mechanism lessons, or **SCQA** (leading with complication or answer when the reader already knows the context) for PRs and design decisions.
+- **Question chain and depth budget**: list 3–6 questions in learner-perspective causal order so each answer motivates the next question (NGSS Storyline coherence), focusing on misconceptions, trade-offs, and failure boundaries rather than textbook definitions. Begin with a minimal working picture (Elaboration Theory epitome) and label each item:
+  - `Deep` — worked example, prediction/failure, and dedicated visual sequence
+  - `Brief` — one slide to establish prerequisite context only
+- **Skip**: list known background or reference-style detail (Diátaxis) to leave out.
+- Ask what to deepen, trim, add, or reorder—or whether to build as proposed.
+
+Skip this checkpoint when the user already specifies a single focused question and audience, supplies an agreed outline or depth plan, or asks for the HTML/PDF directly. Once a depth plan is agreed or supplied, honor it strictly: spend slides and diagrams on `Deep` questions, keep `Brief` items to one slide, and omit `Skip` items.
+
 ### When given a PR, diff, or repository
 
 Use the request and earlier questions to choose the scope. For a short request about the whole PR, start with the task that was difficult before. Assume the system is ready and follow one ordinary use through to the visible result. Then explain what merging alone changes, what needs one-time setup and what repeats, where relevant. If the reader names a narrower question, start there. Give a change walkthrough only when explicitly requested.
